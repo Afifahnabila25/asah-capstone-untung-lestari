@@ -18,6 +18,7 @@ os.environ.setdefault(
 from fastapi.testclient import TestClient
 
 from app.main import app
+from unittest.mock import patch
 
 
 class ApiContractTests(unittest.TestCase):
@@ -79,6 +80,18 @@ class ApiContractTests(unittest.TestCase):
                 set(),
                 f"Missing HTTP methods for {path}",
             )
+
+    def test_health_reports_database_connection(self):
+        with patch("app.main.check_database", return_value=True):
+            response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["database"], "connected")
+
+    def test_health_reports_database_unavailable(self):
+        with patch("app.main.check_database", side_effect=RuntimeError("unavailable")):
+            response = self.client.get("/health")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["error"]["code"], "DATABASE_UNAVAILABLE")
 
     def test_protected_route_returns_frontend_error_envelope(self):
         response = self.client.get("/api/v1/pengepul")
