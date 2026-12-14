@@ -4,19 +4,19 @@ FastAPI + PostgreSQL Supabase. Backend mengikuti kontrak FE pada branch `fronten
 
 ## Status implementasi
 
-Tahap awal:
+Implementasi awal (belum dianggap siap produksi sampai pengujian integrasi selesai):
 - [x] Struktur FastAPI dan konfigurasi environment
 - [x] Koneksi PostgreSQL ke schema `app`
 - [x] Health check database
 - [x] Envelope respons sukses dan error sesuai FE
 - [x] JWT Bearer authentication menggunakan `app.users`
 - [x] CRUD master pengepul dan pabrik
-- [ ] Pembelian dan pembentukan lot dalam transaksi atomik
-- [ ] Pengeringan, penggilingan, dan validasi alokasi lot
-- [ ] Hasil produksi, mutasi, dan stok beras
-- [ ] Penjualan dengan proteksi stok tidak negatif
-- [ ] Biaya, dashboard, riwayat, dokumen, dan integrasi AI
-- [ ] Pengujian integrasi
+- [x] Pembelian dan pembentukan lot dalam transaksi atomik
+- [x] Pengeringan, penggilingan, dan validasi alokasi lot
+- [x] Hasil produksi, mutasi, dan stok beras
+- [x] Penjualan dengan proteksi stok tidak negatif
+- [x] Biaya, dashboard, riwayat, dokumen PDF, dan proxy AI (perlu verifikasi URL layanan AI)
+- [ ] Pengujian integrasi dan uji beban transaksi
 
 ## Menjalankan lokal
 
@@ -64,6 +64,6 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 
 Di Vercel, `NEXT_PUBLIC_API_BASE_URL` harus berisi URL deployment FastAPI. Variabel rahasia database dan JWT hanya disimpan di environment backend.
 
-## Catatan database
+## Endpoint yang sudah disediakan\n\n- Auth: `/auth/login`, `/auth/logout`, `/auth/me`\n- Master: `/pengepul`, `/pabrik` (GET/POST/PUT/DELETE)\n- Operasional: `/pembelian`, `/lot`, `/kloter-pengeringan`, `/kloter-penggilingan`\n- Produksi dan stok: `/hasil-produksi`, `/stok`, `/stok/mutasi`, `/penjualan`\n- Lainnya: `/biaya-operasional`, `/dashboard`, `/riwayat`, `/dokumen/*`, `/ai/*`\n\nSemua path di atas berada di bawah `/api/v1`.\n\n## Catatan database
 
 Koneksi menetapkan `search_path=app,public`, sehingga query memakai tabel schema `app`. Schema `public` lama tidak diubah atau dihapus. RLS tetap aktif; FastAPI mengakses database dari server menggunakan kredensial PostgreSQL yang disimpan secara privat.
