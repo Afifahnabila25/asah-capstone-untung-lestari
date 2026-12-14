@@ -24,6 +24,7 @@ class ApiContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = TestClient(app)
+        cls.openapi_paths = app.openapi()["paths"]
 
     def test_root_uses_success_envelope(self):
         response = self.client.get("/")
@@ -33,44 +34,51 @@ class ApiContractTests(unittest.TestCase):
         self.assertIn("message", payload)
         self.assertIn("data", payload)
 
-    def test_frontend_routes_exist(self):
-        paths = set(app.openapi()["paths"])
+    def test_frontend_routes_and_methods_exist(self):
         expected = {
-            "/api/v1/auth/login",
-            "/api/v1/auth/logout",
-            "/api/v1/auth/me",
-            "/api/v1/pengepul",
-            "/api/v1/pengepul/{item_id}",
-            "/api/v1/pabrik",
-            "/api/v1/pabrik/{item_id}",
-            "/api/v1/pembelian",
-            "/api/v1/pembelian/{item_id}",
-            "/api/v1/lot",
-            "/api/v1/lot/{item_id}",
-            "/api/v1/riwayat/lot/{item_id}",
-            "/api/v1/kloter-pengeringan",
-            "/api/v1/kloter-pengeringan/{item_id}",
-            "/api/v1/kloter-penggilingan",
-            "/api/v1/kloter-penggilingan/{item_id}",
-            "/api/v1/hasil-produksi",
-            "/api/v1/hasil-produksi/{item_id}",
-            "/api/v1/stok",
-            "/api/v1/stok/mutasi",
-            "/api/v1/penjualan",
-            "/api/v1/penjualan/{item_id}",
-            "/api/v1/biaya-operasional",
-            "/api/v1/dashboard",
-            "/api/v1/riwayat",
-            "/api/v1/dokumen/pembelian/{item_id}/nota",
-            "/api/v1/dokumen/penjualan/{item_id}/invoice",
-            "/api/v1/dokumen/penjualan/{item_id}/surat-jalan",
-            "/api/v1/ai/health",
-            "/api/v1/ai/pengepul",
-            "/api/v1/ai/prediksi-rendemen",
-            "/api/v1/ai/peringkat-pengepul",
-            "/api/v1/ai/penjelasan",
+            "/api/v1/auth/login": {"post"},
+            "/api/v1/auth/logout": {"post"},
+            "/api/v1/auth/me": {"get"},
+            "/api/v1/pengepul": {"get", "post"},
+            "/api/v1/pengepul/{item_id}": {"get", "put", "delete"},
+            "/api/v1/pabrik": {"get", "post"},
+            "/api/v1/pabrik/{item_id}": {"get", "put", "delete"},
+            "/api/v1/pembelian": {"get", "post"},
+            "/api/v1/pembelian/{item_id}": {"get", "put", "delete"},
+            "/api/v1/lot": {"get"},
+            "/api/v1/lot/{item_id}": {"get"},
+            "/api/v1/riwayat/lot/{item_id}": {"get"},
+            "/api/v1/kloter-pengeringan": {"get", "post"},
+            "/api/v1/kloter-pengeringan/{item_id}": {"get", "put", "delete"},
+            "/api/v1/kloter-penggilingan": {"get", "post"},
+            "/api/v1/kloter-penggilingan/{item_id}": {"get", "put", "delete"},
+            "/api/v1/hasil-produksi": {"get", "post"},
+            "/api/v1/hasil-produksi/{item_id}": {"get", "put", "delete"},
+            "/api/v1/stok": {"get"},
+            "/api/v1/stok/mutasi": {"get"},
+            "/api/v1/penjualan": {"get", "post"},
+            "/api/v1/penjualan/{item_id}": {"get", "put", "delete"},
+            "/api/v1/biaya-operasional": {"get", "post"},
+            "/api/v1/dashboard": {"get"},
+            "/api/v1/riwayat": {"get"},
+            "/api/v1/dokumen/pembelian/{item_id}/nota": {"get"},
+            "/api/v1/dokumen/penjualan/{item_id}/invoice": {"get"},
+            "/api/v1/dokumen/penjualan/{item_id}/surat-jalan": {"get"},
+            "/api/v1/ai/health": {"get"},
+            "/api/v1/ai/pengepul": {"get"},
+            "/api/v1/ai/prediksi-rendemen": {"post"},
+            "/api/v1/ai/peringkat-pengepul": {"post"},
+            "/api/v1/ai/penjelasan": {"post"},
         }
-        self.assertEqual(expected - paths, set(), "Some FE contract routes are missing")
+        actual_paths = set(self.openapi_paths)
+        self.assertEqual(set(expected) - actual_paths, set(), "Some FE API paths are missing")
+        for path, methods in expected.items():
+            actual_methods = set(self.openapi_paths[path])
+            self.assertEqual(
+                methods - actual_methods,
+                set(),
+                f"Missing HTTP methods for {path}",
+            )
 
     def test_protected_route_returns_frontend_error_envelope(self):
         response = self.client.get("/api/v1/pengepul")
