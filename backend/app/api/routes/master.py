@@ -40,6 +40,18 @@ def list_pengepul(_: dict = Depends(get_current_user), db: Session = Depends(get
     return success("Data pengepul berhasil diambil", _list_master(db, "pengepul", True))
 
 
+
+@router.get("/pengepul/{item_id}")
+def get_pengepul(item_id: int, _: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    row = db.execute(
+        text("SELECT id, nama, alamat, no_telepon, status FROM pengepul WHERE id=:id"),
+        {"id": item_id},
+    ).mappings().first()
+    if not row:
+        raise HTTPException(404, detail=error("Pengepul tidak ditemukan", "NOT_FOUND", None))
+    return success("Detail pengepul berhasil diambil", _contact(dict(row), True))
+
+
 @router.post("/pengepul", status_code=status.HTTP_201_CREATED)
 def create_pengepul(body: KontakBody, _: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     row = db.execute(
@@ -87,6 +99,18 @@ def delete_pengepul(item_id: int, _: dict = Depends(get_current_user), db: Sessi
 @router.get("/pabrik")
 def list_pabrik(_: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     return success("Data pabrik berhasil diambil", _list_master(db, "pabrik"))
+
+
+
+@router.get("/pabrik/{item_id}")
+def get_pabrik(item_id: int, _: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    row = db.execute(
+        text("SELECT id, nama, alamat, no_telepon FROM pabrik WHERE id=:id"),
+        {"id": item_id},
+    ).mappings().first()
+    if not row:
+        raise HTTPException(404, detail=error("Pabrik tidak ditemukan", "NOT_FOUND", None))
+    return success("Detail pabrik berhasil diambil", _contact(dict(row)))
 
 
 @router.post("/pabrik", status_code=status.HTTP_201_CREATED)
