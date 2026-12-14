@@ -12,7 +12,9 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     cors_origins: str = "http://localhost:3000"
     ai_service_url: str = "http://localhost:8001"
-    ai_service_timeout_seconds: float = 20.0
+    # FE menunggu hingga 95 detik karena layanan AI dapat mengalami cold start.
+    # Sisakan sedikit ruang untuk overhead jaringan dan pemrosesan backend.
+    ai_service_timeout_seconds: float = 90.0
 
     model_config = SettingsConfigDict(
         env_file=".env",
