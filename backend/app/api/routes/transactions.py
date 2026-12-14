@@ -194,6 +194,34 @@ def _insert_batch(db: Session, body: BatchBody, user_id: int, kind: str):
     return batch_id
 
 
+
+def _refresh_lot_status(db: Session, lot_ids: list[int]):
+    for lot_id in set(lot_ids):
+        db.execute(text("""
+          UPDATE lots l SET status = CASE
+            WHEN l.berat_tersedia = 0 AND EXISTS (
+              SELECT 1 FROM kloter_penggilingan_lots ml
+              JOIN hasil_produksi h ON h.kloter_penggilingan_id=ml.kloter_penggilingan_id
+              WHERE ml.lot_id=l.id
+            ) THEN 'selesai'
+            WHEN EXISTS (SELECT 1 FROM kloter_penggilingan_lots ml WHERE ml.lot_id=l.id) THEN 'penggilingan'
+            WHEN EXISTS (SELECT 1 FROM kloter_pengeringan_lots dl WHERE dl.lot_id=l.id) THEN 'pengeringan'
+            ELSE 'diterima' END, updated_at=now()
+          WHERE l.id=:id
+        """), {"id": lot_id})
+
+
+def _refresh_drying_status(db: Session):
+    db.execute(text("""
+      UPDATE kloter_pengeringan d SET status = CASE WHEN NOT EXISTS (
+        SELECT 1 FROM kloter_pengeringan_lots dl
+        WHERE dl.kloter_pengeringan_id=d.id AND
+          (SELECT COALESCE(SUM(ml.berat_digunakan),0) FROM kloter_penggilingan_lots ml WHERE ml.lot_id=dl.lot_id)
+          < (SELECT COALESCE(SUM(dl2.berat_digunakan),0) FROM kloter_pengeringan_lots dl2 WHERE dl2.lot_id=dl.lot_id)
+      ) THEN 'selesai' ELSE 'berlangsung' END, updated_at=now()
+    """))
+
+
 @router.get("/pembelian")
 def list_pembelian(_: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     rows = _rows(db, """
@@ -370,6 +398,8 @@ def create_pengeringan(body:BatchBody,user:dict=Depends(get_current_user),db:Ses
     _validate_batch_lines(body)
     try:
         item_id=_insert_batch(db,body,int(user["id"]),"pengeringan")
+        _refresh_lot_status(db, [x.lot_id for x in body.lots])
+        _refresh_drying_status(db)
         db.commit()
     except Exception:
         db.rollback(); raise
@@ -405,6 +435,8 @@ def update_pengeringan(item_id:int,body:BatchBody, _:dict=Depends(get_current_us
                        {"bid":item_id,"lid":line.lot_id,"w":line.berat_digunakan})
             db.execute(text("UPDATE lots SET berat_tersedia=berat_tersedia-:w,updated_at=now() WHERE id=:id"),
                        {"w":line.berat_digunakan,"id":line.lot_id})
+        _refresh_lot_status(db, [x["lot_id"] for x in current["lots"]] + [x.lot_id for x in body.lots])
+        _refresh_drying_status(db)
         db.commit()
     except Exception:
         db.rollback(); raise
@@ -425,7 +457,10 @@ def delete_pengeringan(item_id:int, _:dict=Depends(get_current_user),db:Session=
         for line in current["lots"]:
             db.execute(text("UPDATE lots SET berat_tersedia=berat_tersedia+:w,updated_at=now() WHERE id=:id"),
                        {"w":line["berat_digunakan"],"id":line["lot_id"]})
+        db.execute(text("DELETE FROM kloter_pengeringan_lots WHERE kloter_pengeringan_id=:id"),{"id":item_id})
         db.execute(text("DELETE FROM kloter_pengeringan WHERE id=:id"),{"id":item_id})
+        _refresh_lot_status(db, [x["lot_id"] for x in current["lots"]])
+        _refresh_drying_status(db)
         db.commit()
     except Exception:
         db.rollback(); raise
@@ -456,6 +491,7 @@ def create_penggilingan(body:BatchBody,user:dict=Depends(get_current_user),db:Se
     _validate_batch_lines(body)
     try:
         item_id=_insert_batch(db,body,int(user["id"]),"penggilingan")
+        _refresh_lot_status(db, [x.lot_id for x in body.lots])
         db.execute(text("""
           UPDATE kloter_pengeringan d SET status='selesai',updated_at=now()
           WHERE NOT EXISTS (
@@ -497,6 +533,8 @@ def update_penggilingan(item_id:int,body:BatchBody, _:dict=Depends(get_current_u
           UPDATE kloter_penggilingan SET tanggal_mulai=:tanggal,total_berat_gabah=:total,catatan=:catatan,updated_at=now()
           WHERE id=:id
         """),{"id":item_id,"tanggal":body.tanggal_mulai,"total":sum(x.berat_digunakan for x in body.lots),"catatan":body.catatan})
+        _refresh_lot_status(db, [x["lot_id"] for x in current["lots"]] + [x.lot_id for x in body.lots])
+        _refresh_drying_status(db)
         db.commit()
     except Exception:
         db.rollback();raise
@@ -510,8 +548,11 @@ def delete_penggilingan(item_id:int, _:dict=Depends(get_current_user),db:Session
             _raise(404,"Kloter penggilingan tidak ditemukan","NOT_FOUND",None)
         if _one(db,"SELECT id FROM hasil_produksi WHERE kloter_penggilingan_id=:id",{"id":item_id}):
             _raise(409,"Kloter sudah memiliki hasil produksi. Hapus hasilnya terlebih dahulu.","CONFLICT",None)
+        current=_batch_detail(db,item_id,"penggilingan")
+        db.execute(text("DELETE FROM kloter_penggilingan_lots WHERE kloter_penggilingan_id=:id"),{"id":item_id})
         db.execute(text("DELETE FROM kloter_penggilingan WHERE id=:id"),{"id":item_id})
-        db.execute(text("UPDATE kloter_pengeringan SET status='berlangsung',updated_at=now()"))
+        _refresh_lot_status(db, [x["lot_id"] for x in current["lots"]])
+        _refresh_drying_status(db)
         db.commit()
     except Exception:
         db.rollback();raise
