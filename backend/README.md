@@ -54,6 +54,32 @@ python -m app.scripts.create_user --username admin --full-name "Administrator"
 
 Password diminta secara interaktif. Tidak ada akun atau password default yang dibuat otomatis.
 
+## Build image untuk deployment
+
+Backend menyediakan `Dockerfile` agar dapat dijalankan pada hosting yang mendukung Docker.
+
+Build dari folder `backend`:
+
+```bash
+docker build -t ud-untung-lestari-api .
+```
+
+Jalankan lokal dengan file environment yang sudah diisi:
+
+```bash
+docker run --rm --env-file .env -e PORT=8000 -p 8000:8000 ud-untung-lestari-api
+```
+
+Pada layanan hosting, masukkan variabel berikut melalui dashboard environment/secrets hosting (jangan dimasukkan ke image atau repository):
+
+- `DATABASE_URL`: connection string PostgreSQL Supabase.
+- `JWT_SECRET`: secret acak minimal 32 karakter.
+- `CORS_ORIGINS`: origin FE Vercel yang sebenarnya.
+- `AI_SERVICE_URL`: URL publik layanan AI.
+- `AI_SERVICE_TIMEOUT_SECONDS`: 90.
+
+Hosting harus meneruskan port melalui environment variable `PORT`. Endpoint `/health` memeriksa koneksi sekaligus keberadaan seluruh tabel wajib pada schema `app`.
+
 ## Integrasi FE
 
 Set variabel FE:
