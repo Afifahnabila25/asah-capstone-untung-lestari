@@ -109,6 +109,14 @@ def list_production(_: dict = Depends(get_current_user), db: Session = Depends(g
     return success("Data hasil produksi berhasil diambil", rows)
 
 
+@router.get("/hasil-produksi/{item_id}")
+def get_production(item_id: int, _: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    result = _production(db, item_id)
+    if not result:
+        _raise(404, "Hasil produksi tidak ditemukan", "NOT_FOUND", None)
+    return success("Detail hasil produksi berhasil diambil", result)
+
+
 @router.post("/hasil-produksi", status_code=201)
 def create_production(body: ProductionBody, user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     try:
