@@ -14,11 +14,18 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; ready?: boolean };
+/** badge "ai": penanda fitur berbasis AI (ungu, warna simulasi). */
+export type NavItem = { href: string; label: string; icon: LucideIcon; ready?: boolean; badge?: "ai" };
 export type NavGroup = { label?: string; items: NavItem[] };
 
 export const navGroups: NavGroup[] = [
-  { items: [{ href: "/dashboard", label: "Beranda", icon: LayoutDashboard, ready: true }] },
+  {
+    items: [
+      { href: "/dashboard", label: "Beranda", icon: LayoutDashboard, ready: true },
+      { href: "/laporan", label: "Laporan", icon: ChartColumn, ready: true },
+      { href: "/rekomendasi", label: "Rekomendasi", icon: Lightbulb, ready: true, badge: "ai" },
+    ],
+  },
   {
     label: "Gabah",
     items: [
@@ -42,8 +49,6 @@ export const navGroups: NavGroup[] = [
     items: [
       { href: "/biaya", label: "Biaya", icon: Receipt, ready: true },
       { href: "/riwayat", label: "Riwayat", icon: History, ready: true },
-      { href: "/laporan", label: "Laporan", icon: ChartColumn, ready: true },
-      { href: "/rekomendasi", label: "Rekomendasi", icon: Lightbulb, ready: true },
       { href: "/pengepul", label: "Pengepul", icon: Users, ready: true },
       { href: "/pabrik", label: "Pabrik", icon: Building2, ready: true },
     ],

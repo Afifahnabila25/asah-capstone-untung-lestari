@@ -161,6 +161,35 @@ const kg = (n: number) => `${n.toLocaleString("id-ID")} kg`;
 
 let hitungPenjelasan = 0;
 
+// Model AI tiruan: angka dasar diambil dari response layanan AI asli (data sintetis).
+const AI_DASAR = { model_version: "ridge_pengepul_harga-sintetis-v1", data_basis: "sintetis" };
+const AI_PERINGATAN =
+  "DATA SIMULASI: angka ini berasal dari data contoh buatan, bukan data usaha UD Untung Lestari. Pakai sebagai gambaran, bukan patokan pasti.";
+const AI_PENGEPUL = [
+  { pengepul: "Bu Sriyati", harga_tipikal: 7167, n_nota: 195, dasar: 0.6504 },
+  { pengepul: "Bu Wartini", harga_tipikal: 7255, n_nota: 201, dasar: 0.6672 },
+  { pengepul: "Pak Hartono", harga_tipikal: 7253, n_nota: 199, dasar: 0.6681 },
+  { pengepul: "Pak Karnadi", harga_tipikal: 7150, n_nota: 233, dasar: 0.6567 },
+  { pengepul: "Pak Rohmat", harga_tipikal: 7223, n_nota: 237, dasar: 0.6626 },
+  { pengepul: "Pak Suyitno", harga_tipikal: 7266, n_nota: 211, dasar: 0.6724 },
+  { pengepul: "Pak Tohari", harga_tipikal: 7313, n_nota: 213, dasar: 0.6816 },
+  { pengepul: "Pak Widodo", harga_tipikal: 7201, n_nota: 203, dasar: 0.6697 },
+];
+const bulat = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
+/** Rendemen naik ±0,0000695 per rupiah di atas harga biasanya (dari selisih response asli). */
+const rendemenAi = (p: (typeof AI_PENGEPUL)[number], harga: number) => bulat(p.dasar + 0.0000695 * (harga - p.harga_tipikal), 4);
+const persenAi = (r: number) => `${(r * 100).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`;
+const catatanHarga = (h: number) =>
+  h < 6700 || h > 7650
+    ? `Harga ${rp(h)} jauh dari harga yang ada di data contoh (Rp6.700 sampai Rp7.650), jadi hasilnya kurang bisa dipercaya.`
+    : null;
+function cekHargaAi(h: unknown, field: string) {
+  if (typeof h === "number" && h > 3000 && h < 15000) return null;
+  return fail(422, "Isian tidak valid: harga beli harus antara Rp3.000 dan Rp15.000 per kg.", "VALIDATION_ERROR", [
+    { field, message: "Harga beli harus antara Rp3.000 dan Rp15.000 per kg" },
+  ]);
+}
+
 /** Meniru cold start layanan AI (info tim AI: 32–45 detik di Azure; di mock dipersingkat ~8 detik untuk panggilan pertama). */
 let aiHidup = false;
 async function tundaAi(ms: number) {
@@ -762,42 +791,107 @@ export const handlers = [
     }),
   ),
 
-  // §24-30 AI lewat BE. Semua hasil fiktif dan membawa data_basis.
+  // §24-30 AI lewat BE. Bentuk & angka meniru layanan AI asli (model sintetis), dibungkus envelope BE.
   http.get(`${P}/ai/health`, async ({ request }) => {
     await tundaAi(300);
     if (!authed(request)) return unauth();
-    return ok("Layanan AI tersedia", { status: "ok", data_basis: "simulasi" });
+    return ok("Layanan AI tersedia", { status: "ok", ...AI_DASAR });
   }),
-  http.post(`${P}/ai/peringkat-pengepul`, async ({ request }) => {
-    await tundaAi(1200);
+  http.get(`${P}/ai/pengepul`, async ({ request }) => {
+    await tundaAi(400);
     if (!authed(request)) return unauth();
-    const peringkat = db.pengepul
-      .map((p) => ({
-        nama_pengepul: p.nama,
-        perkiraan_rendemen_persen: 58 + ((p.id * 7) % 9) + 0.4,
-        jumlah_lot: db.lot.filter((l) => l.pengepul_id === p.id).length,
-      }))
-      .sort((a, b) => b.perkiraan_rendemen_persen - a.perkiraan_rendemen_persen);
-    return ok("Peringkat pengepul berhasil dibuat", { data_basis: "simulasi", result: peringkat });
+    const pengepul = AI_PENGEPUL.map(({ pengepul, harga_tipikal, n_nota }) => ({ pengepul, harga_tipikal, n_nota }));
+    return ok("Daftar pengepul model", { pengepul, ...AI_DASAR, peringatan: AI_PERINGATAN });
   }),
   http.post(`${P}/ai/prediksi-rendemen`, async ({ request }) => {
     await tundaAi(1000);
     if (!authed(request)) return unauth();
+    const body = (await request.json()) as { pengepul?: string; harga_beli_kg?: number };
+    const p = AI_PENGEPUL.find((x) => x.pengepul === body.pengepul);
+    if (!p) return fail(422, `Pengepul '${body.pengepul ?? ""}' tidak ada dalam daftar.`, "VALIDATION_ERROR", [{ field: "pengepul", message: "Pengepul tidak dikenal model" }]);
+    const salah = cekHargaAi(body.harga_beli_kg, "harga_beli_kg");
+    if (salah) return salah;
+    const h = body.harga_beli_kg!;
+    const r = rendemenAi(p, h);
     return ok("Prediksi rendemen berhasil dibuat", {
-      data_basis: "simulasi",
-      result: { prediksi_rendemen_persen: 62.4, batas_bawah_persen: 59.1, batas_atas_persen: 65.7 },
+      pengepul: p.pengepul,
+      harga_beli_kg: h,
+      prediksi_rendemen: r,
+      rentang_95: [bulat(r - 0.0343, 4), bulat(r + 0.0343, 4)],
+      catatan: catatanHarga(h),
+      ...AI_DASAR,
+      peringatan: AI_PERINGATAN,
+    });
+  }),
+  http.post(`${P}/ai/peringkat-pengepul`, async ({ request }) => {
+    await tundaAi(1200);
+    if (!authed(request)) return unauth();
+    const body = (await request.json()) as { penawaran?: { pengepul: string; harga_beli_kg: number }[] | null; urut?: string; top_k?: number | null };
+    const urut = body.urut === "rendemen" ? "rendemen" : "biaya";
+    const penawaran = body.penawaran ?? [];
+    for (const [i, t] of penawaran.entries()) {
+      if (!AI_PENGEPUL.some((x) => x.pengepul === t.pengepul))
+        return fail(422, `Pengepul '${t.pengepul}' tidak ada dalam daftar.`, "VALIDATION_ERROR", [{ field: `penawaran.${i}.pengepul`, message: "Pengepul tidak dikenal model" }]);
+      const salah = cekHargaAi(t.harga_beli_kg, `penawaran.${i}.harga_beli_kg`);
+      if (salah) return salah;
+    }
+    const baris = AI_PENGEPUL.map((p) => {
+      const t = penawaran.find((x) => x.pengepul === p.pengepul);
+      const h = t?.harga_beli_kg ?? p.harga_tipikal;
+      const r = rendemenAi(p, h);
+      const biaya = Math.round(h / r);
+      return {
+        pengepul: p.pengepul,
+        harga_beli_kg: h,
+        sumber_harga: t ? "input" : "tipikal",
+        prediksi_rendemen: r,
+        biaya_per_kg_pk: biaya,
+        rentang_biaya: [biaya - 37, biaya + 38] as [number, number],
+      };
+    });
+    // Setara termurah: rentang biayanya bertumpang dengan rentang pengepul termurah.
+    const termurah = baris.reduce((a, b) => (b.biaya_per_kg_pk < a.biaya_per_kg_pk ? b : a));
+    const setara = (x: (typeof baris)[number]) => x.rentang_biaya[0] <= termurah.rentang_biaya[1];
+    const jumlahSetara = baris.filter(setara).length;
+    const ranking = baris
+      .sort((a, b) => (urut === "biaya" ? a.biaya_per_kg_pk - b.biaya_per_kg_pk : b.prediksi_rendemen - a.prediksi_rendemen))
+      .slice(0, body.top_k ?? baris.length)
+      .map((x, i) => ({ ...x, rank: i + 1, setara_terbaik: jumlahSetara > 1 && setara(x) }));
+    return ok("Peringkat pengepul berhasil dibuat", {
+      urut,
+      ranking,
+      selisih_bermakna: jumlahSetara < 2,
+      catatan:
+        jumlahSetara > 1
+          ? `Biaya ${jumlahSetara} pengepul hampir sama, jadi belum bisa dipastikan mana yang paling murah. Pilih berdasarkan pertimbangan lain, misalnya jarak atau kebiasaan kerja sama.`
+          : null,
+      catatan_harga: penawaran.map((t) => catatanHarga(t.harga_beli_kg)).filter(Boolean),
+      peringatan: AI_PERINGATAN,
+      biaya_belum_termasuk: "biaya operasional lain (misalnya pelet dan pengangkutan)",
+      ...AI_DASAR,
     });
   }),
   http.post(`${P}/ai/penjelasan`, async ({ request }) => {
     await tundaAi(1500);
     if (!authed(request)) return unauth();
-    // Setiap permintaan ketiga meniru Gen AI gagal: tetap 200 dengan teks fallback (§28).
+    const { hasil } = (await request.json()) as { hasil?: Record<string, unknown> };
+    if (!hasil || typeof hasil !== "object") return fail(422, "Data tidak valid", "VALIDATION_ERROR", [{ field: "hasil", message: "Hasil wajib dikirim" }]);
+    // Setiap permintaan ketiga meniru Gen AI gagal: tetap 200 dengan teks cadangan (§28).
     hitungPenjelasan += 1;
-    const text =
-      hitungPenjelasan % 3 === 0
-        ? "Penjelasan otomatis sementara tidak tersedia. Silakan tinjau hasil rekomendasi yang ditampilkan."
-        : "Menurut data contoh, pengepul di urutan atas memberi gabah dengan perkiraan rendemen lebih tinggi. Angka ini simulasi: bandingkan dengan pengalaman Anda sebelum memutuskan.";
-    return ok("Penjelasan berhasil dibuat", { data_basis: "simulasi", text });
+    const pembuka = "Ini masih data simulasi, bukan catatan asli UD Untung Lestari, jadi angkanya hanya perkiraan dan bukan jaminan hasil.";
+    let penjelasan: string;
+    if (hitungPenjelasan % 3 === 0) {
+      penjelasan = "Penjelasan otomatis sementara tidak tersedia. Silakan tinjau hasil rekomendasi yang ditampilkan.";
+    } else if (Array.isArray(hasil.ranking) && hasil.ranking.length) {
+      const [a, ...lain] = hasil.ranking as { pengepul: string; biaya_per_kg_pk: number; prediksi_rendemen: number }[];
+      penjelasan = `${pembuka} Urutan pertama adalah ${a.pengepul} dengan biaya per kg padi pecah kulit sekitar ${rp(a.biaya_per_kg_pk)} dan perkiraan rendemen ${persenAi(a.prediksi_rendemen)}. Berikutnya: ${lain
+        .slice(0, 2)
+        .map((x) => `${x.pengepul} (${rp(x.biaya_per_kg_pk)})`)
+        .join(", ")}. ${hasil.selisih_bermakna ? "" : "Selisih antar pengepul belum bermakna, jadi urutan ini belum bisa dijadikan pegangan utama."}`.trim();
+    } else {
+      penjelasan = `${pembuka} Gabah dari ${String(hasil.pengepul)} pada harga ${rp(Number(hasil.harga_beli_kg))}/kg diperkirakan menghasilkan rendemen sekitar ${persenAi(Number(hasil.prediksi_rendemen))}.`;
+    }
+    return ok("Penjelasan berhasil dibuat", { penjelasan, sumber: "template", data_basis: AI_DASAR.data_basis });
   }),
 
   // §22.1 Riwayat transaksi (bentuk response: asumsi FE, lihat RiwayatTransaksi)

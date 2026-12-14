@@ -23,11 +23,18 @@ export default function Page() {
       <PageHeader title="Laporan" />
       <div className="mx-auto max-w-5xl px-4 pt-4 pb-10 lg:px-8">
         <p className="text-base text-ink-2">
-          Laporan ini berasal dari Google Looker Studio, jadi angkanya bisa berbeda dengan catatan di aplikasi.
+          Laporan berasal dari Google Looker Studio, angka dapat berbeda dengan
+          catatan di aplikasi.
         </p>
 
-        <a href={URL_BUKA} target="_blank" rel="noreferrer" className={buttonClasses({ block: true }) + " mt-4 lg:w-auto"}>
-          <ExternalLink className="size-5" aria-hidden /> Buka laporan di tab baru
+        <a
+          href={URL_BUKA}
+          target="_blank"
+          rel="noreferrer"
+          className={buttonClasses({ block: true }) + " mt-4 lg:w-auto"}
+        >
+          <ExternalLink className="size-5" aria-hidden /> Buka laporan di tab
+          baru
         </a>
 
         {/* Di ponsel tampil sebagai pratinjau kecil; untuk membaca angkanya, buka di tab baru. */}

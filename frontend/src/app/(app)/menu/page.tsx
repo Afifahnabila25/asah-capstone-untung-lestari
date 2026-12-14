@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ChevronRight, LogOut } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
+import { NavBadge } from "@/components/layout/nav-badge";
 import { navGroups } from "@/components/layout/nav-items";
 import { useLogout } from "@/features/auth/hooks";
 import { env } from "@/lib/env";
@@ -21,6 +22,7 @@ export default function MenuPage() {
                   <Link href={it.href} className="flex min-h-14 items-center gap-3 px-4 hover:bg-bg">
                     <it.icon className="size-5 text-ink-2" aria-hidden />
                     <span className="flex-1 font-medium text-ink">{it.label}</span>
+                    <NavBadge badge={it.badge} />
                     {!it.ready && <span className="text-sm text-ink-2">segera</span>}
                     <ChevronRight className="size-5 text-ink-3" aria-hidden />
                   </Link>

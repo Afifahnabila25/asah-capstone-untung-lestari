@@ -33,6 +33,8 @@ export const endpoints = {
   suratJalan: (id: number | string) => `${API_PREFIX}/dokumen/penjualan/${id}/surat-jalan`,
   // §31 AI (lewat BE)
   aiHealth: `${API_PREFIX}/ai/health`,
+  /** Belum ada di kontrak: BE perlu meneruskan GET /v1/pengepul layanan AI. */
+  aiPengepul: `${API_PREFIX}/ai/pengepul`,
   aiPrediksi: `${API_PREFIX}/ai/prediksi-rendemen`,
   aiPeringkat: `${API_PREFIX}/ai/peringkat-pengepul`,
   aiPenjelasan: `${API_PREFIX}/ai/penjelasan`,

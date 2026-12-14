@@ -6,6 +6,7 @@ import { Factory, LayoutDashboard, LogOut, Menu, Plus, Truck, Wheat } from "luci
 import { cn } from "@/lib/cn";
 import { env } from "@/lib/env";
 import { useLogout } from "@/features/auth/hooks";
+import { NavBadge } from "./nav-badge";
 import { navGroups } from "./nav-items";
 import { QuickActionSheet } from "./quick-actions";
 
@@ -69,6 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       >
                         <it.icon className={cn("size-[18px]", on ? "text-brand" : "text-ink-2")} aria-hidden />
                         {it.label}
+                        <NavBadge badge={it.badge} />
                       </Link>
                     </li>
                   );

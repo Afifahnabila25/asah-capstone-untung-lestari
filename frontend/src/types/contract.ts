@@ -214,10 +214,51 @@ export type RiwayatQuery = {
 
 // §24–30 AI (lewat BE, §31)
 /**
- * Field input/output AI masih placeholder (kontrak §26–28, TBD 4–8). Asumsi FE:
- * BE membungkus jawaban AI di `data` envelope biasa; request FE → BE berbentuk `{ input }`.
- * `result` sengaja `unknown` dan ditampilkan secara generik.
+ * Bentuk diambil dari layanan AI yang sudah jalan (openapi + contoh response asli, Des 2026),
+ * karena kontrak §26–28 masih placeholder. Asumsi FE: BE meneruskan body request apa adanya
+ * ke layanan AI dan menaruh response-nya apa adanya di `data` envelope. Error 422 dari AI
+ * ({detail, kesalahan:[{kolom, pesan}]}) diubah BE menjadi error.details [{field, message}].
+ * Rendemen berupa pecahan (0.6816 = 68,16%).
  */
-export type AiHealth = { status: string; data_basis?: string };
-export type AiHasil = { data_basis: string; result?: unknown };
-export type AiPenjelasan = { data_basis: string; text: string };
+export type AiDasar = { data_basis: string; model_version?: string; peringatan?: string };
+export type AiHealth = { status: string; model_version?: string; data_basis?: string };
+
+/** GET /ai/pengepul: daftar pengepul yang dikenal model (nama dari data contoh, bukan master pengepul). */
+export type AiPengepul = { pengepul: string; harga_tipikal: number; n_nota: number };
+export type AiDaftarPengepul = AiDasar & { pengepul: AiPengepul[] };
+
+export type AiPrediksiInput = { pengepul: string; harga_beli_kg: number };
+export type AiPrediksi = AiDasar & {
+  pengepul: string;
+  harga_beli_kg: number;
+  prediksi_rendemen: number;
+  rentang_95: [number, number];
+  catatan: string | null;
+};
+
+export type AiPenawaran = { pengepul: string; harga_beli_kg: number };
+export type AiUrut = "biaya" | "rendemen";
+export type AiPeringkatInput = { penawaran?: AiPenawaran[] | null; urut?: AiUrut; top_k?: number | null };
+export type AiPeringkatBaris = {
+  pengepul: string;
+  harga_beli_kg: number;
+  /** "tipikal" = harga biasanya, "input" = harga tawaran yang dikirim. */
+  sumber_harga: string;
+  prediksi_rendemen: number;
+  /** Rupiah per kg padi pecah kulit (PK). */
+  biaya_per_kg_pk: number;
+  rentang_biaya: [number, number];
+  rank: number;
+  setara_terbaik: boolean;
+};
+export type AiPeringkat = AiDasar & {
+  urut: AiUrut;
+  ranking: AiPeringkatBaris[];
+  selisih_bermakna: boolean;
+  catatan: string | null;
+  catatan_harga: string[];
+  biaya_belum_termasuk?: string;
+};
+
+/** Request: { hasil: <response prediksi/peringkat> }. Selalu 200; sumber "template" = teks cadangan. */
+export type AiPenjelasan = { penjelasan: string; sumber?: string; data_basis: string };

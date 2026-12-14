@@ -4,7 +4,15 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 import { pesanError } from "@/lib/api/errors";
-import type { AiHasil, AiHealth, AiPenjelasan } from "@/types/contract";
+import type {
+  AiDaftarPengepul,
+  AiHealth,
+  AiPenjelasan,
+  AiPeringkat,
+  AiPeringkatInput,
+  AiPrediksi,
+  AiPrediksiInput,
+} from "@/types/contract";
 
 /**
  * Layanan AI berhenti sendiri setelah ~5 menit tanpa permintaan; permintaan pertama sesudahnya
@@ -53,22 +61,34 @@ export function useAiHealth() {
   });
 }
 
+/** Pengepul yang dikenal model. Isinya tetap selama model sama, jadi boleh disimpan lama. */
+export function useAiPengepul() {
+  return useQuery({
+    queryKey: ["ai", "pengepul"],
+    queryFn: () => api<AiDaftarPengepul>(endpoints.aiPengepul, { timeoutMs: AI_TIMEOUT_MS }),
+    retry: false,
+    staleTime: 30 * 60_000,
+  });
+}
+
 export function usePeringkatPengepul() {
   return useMutation({
-    mutationFn: () => api<AiHasil>(endpoints.aiPeringkat, { method: "POST", body: { input: {} }, timeoutMs: AI_TIMEOUT_MS }),
+    mutationFn: (body: AiPeringkatInput) =>
+      api<AiPeringkat>(endpoints.aiPeringkat, { method: "POST", body, timeoutMs: AI_TIMEOUT_MS }),
   });
 }
 
 export function usePrediksiRendemen() {
   return useMutation({
-    mutationFn: () => api<AiHasil>(endpoints.aiPrediksi, { method: "POST", body: { input: {} }, timeoutMs: AI_TIMEOUT_MS }),
+    mutationFn: (body: AiPrediksiInput) =>
+      api<AiPrediksi>(endpoints.aiPrediksi, { method: "POST", body, timeoutMs: AI_TIMEOUT_MS }),
   });
 }
 
-/** BE tetap membalas 200 dengan teks fallback bila Gen AI gagal (§28). */
+/** BE tetap membalas 200 dengan teks cadangan bila Gen AI gagal (§28). */
 export function usePenjelasan() {
   return useMutation({
-    mutationFn: (hasil: unknown) =>
-      api<AiPenjelasan>(endpoints.aiPenjelasan, { method: "POST", body: { input: hasil }, timeoutMs: AI_TIMEOUT_MS }),
+    mutationFn: (hasil: AiPrediksi | AiPeringkat) =>
+      api<AiPenjelasan>(endpoints.aiPenjelasan, { method: "POST", body: { hasil }, timeoutMs: AI_TIMEOUT_MS }),
   });
 }
