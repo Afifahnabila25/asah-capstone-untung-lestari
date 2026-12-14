@@ -199,11 +199,14 @@ def _refresh_lot_status(db: Session, lot_ids: list[int]):
     for lot_id in set(lot_ids):
         db.execute(text("""
           UPDATE lots l SET status = CASE
-            WHEN l.berat_tersedia = 0 AND EXISTS (
-              SELECT 1 FROM kloter_penggilingan_lots ml
-              JOIN hasil_produksi h ON h.kloter_penggilingan_id=ml.kloter_penggilingan_id
-              WHERE ml.lot_id=l.id
-            ) THEN 'selesai'
+            WHEN l.berat_tersedia = 0
+              AND EXISTS (SELECT 1 FROM kloter_penggilingan_lots ml WHERE ml.lot_id=l.id)
+              AND NOT EXISTS (
+                SELECT 1 FROM kloter_penggilingan_lots ml
+                WHERE ml.lot_id=l.id AND NOT EXISTS (
+                  SELECT 1 FROM hasil_produksi h WHERE h.kloter_penggilingan_id=ml.kloter_penggilingan_id
+                )
+              ) THEN 'selesai'
             WHEN EXISTS (SELECT 1 FROM kloter_penggilingan_lots ml WHERE ml.lot_id=l.id) THEN 'penggilingan'
             WHEN EXISTS (SELECT 1 FROM kloter_pengeringan_lots dl WHERE dl.lot_id=l.id) THEN 'pengeringan'
             ELSE 'diterima' END, updated_at=now()
