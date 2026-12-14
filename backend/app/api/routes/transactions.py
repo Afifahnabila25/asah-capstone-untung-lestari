@@ -161,8 +161,16 @@ def _insert_batch(db: Session, body: BatchBody, user_id: int, kind: str):
     """, {"tanggal": body.tanggal_mulai, "total": total, "catatan": body.catatan, "user_id": user_id})
     batch_id = int(batch["id"])
 
+    # Ambil row lock seluruh lot dalam urutan ID konsisten untuk menghindari
+    # deadlock saat dua kloter memakai beberapa lot yang sama.
+    locked_lots = {}
+    for lot_id in sorted(line.lot_id for line in body.lots):
+        lot = _one(db, "SELECT id, berat_tersedia FROM lots WHERE id=:id FOR UPDATE", {"id": lot_id})
+        if lot:
+            locked_lots[lot_id] = lot
+
     for line in body.lots:
-        lot = _one(db, "SELECT id, berat_tersedia FROM lots WHERE id=:id FOR UPDATE", {"id": line.lot_id})
+        lot = locked_lots.get(line.lot_id)
         if not lot:
             _raise(422, "Data tidak valid", "VALIDATION_ERROR", [
                 {"field": "lots", "message": f"Lot {line.lot_id} tidak ditemukan"}
@@ -414,8 +422,13 @@ def create_pengeringan(body:BatchBody,user:dict=Depends(get_current_user),db:Ses
 def update_pengeringan(item_id:int,body:BatchBody, _:dict=Depends(get_current_user),db:Session=Depends(get_db)):
     _validate_batch_lines(body)
     try:
+        batch_lock=_one(db,"SELECT id FROM kloter_pengeringan WHERE id=:id FOR UPDATE",{"id":item_id})
+        if not batch_lock: _raise(404,"Kloter pengeringan tidak ditemukan","NOT_FOUND",None)
         current=_batch_detail(db,item_id,"pengeringan")
-        if not current: _raise(404,"Kloter pengeringan tidak ditemukan","NOT_FOUND",None)
+        lot_ids=sorted({x["lot_id"] for x in current["lots"]} | {x.lot_id for x in body.lots})
+        for lot_id in lot_ids:
+            if not _one(db,"SELECT id FROM lots WHERE id=:id FOR UPDATE",{"id":lot_id}):
+                _raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"lots","message":f"Lot {lot_id} tidak ditemukan"}])
         used=db.execute(text("""
           SELECT EXISTS(SELECT 1 FROM kloter_penggilingan_lots x
           JOIN kloter_pengeringan_lots d ON d.lot_id=x.lot_id
@@ -450,8 +463,11 @@ def update_pengeringan(item_id:int,body:BatchBody, _:dict=Depends(get_current_us
 @router.delete("/kloter-pengeringan/{item_id}")
 def delete_pengeringan(item_id:int, _:dict=Depends(get_current_user),db:Session=Depends(get_db)):
     try:
+        batch_lock=_one(db,"SELECT id FROM kloter_pengeringan WHERE id=:id FOR UPDATE",{"id":item_id})
+        if not batch_lock: _raise(404,"Kloter pengeringan tidak ditemukan","NOT_FOUND",None)
         current=_batch_detail(db,item_id,"pengeringan")
-        if not current: _raise(404,"Kloter pengeringan tidak ditemukan","NOT_FOUND",None)
+        for lot_id in sorted(x["lot_id"] for x in current["lots"]):
+            db.execute(text("SELECT id FROM lots WHERE id=:id FOR UPDATE"),{"id":lot_id})
         used=db.execute(text("""
           SELECT EXISTS(SELECT 1 FROM kloter_penggilingan_lots x
           JOIN kloter_pengeringan_lots d ON d.lot_id=x.lot_id
