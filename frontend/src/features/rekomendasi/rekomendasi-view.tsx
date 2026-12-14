@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import { CircleCheck, CircleAlert, Lightbulb, MessageSquareText, RotateCw } from "lucide-react";
+import { CircleCheck, CircleAlert, Lightbulb, Loader2, MessageSquareText, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, Skeleton } from "@/components/ui/states";
 import { PageHeader } from "@/components/layout/page-header";
 import { cn } from "@/lib/cn";
 import type { AiHasil } from "@/types/contract";
 import { HasilAi } from "./hasil-ai";
-import { pesanAi, useAiHealth, usePenjelasan, usePeringkatPengepul, usePrediksiRendemen } from "./hooks";
+import { pesanAi, useAiHealth, useMenungguLama, usePenjelasan, usePeringkatPengepul, usePrediksiRendemen } from "./hooks";
 
 export function RekomendasiView() {
   return (
@@ -30,9 +30,27 @@ export function RekomendasiView() {
   );
 }
 
+/** Pesan saat layanan AI sedang cold start (bisa 30–45 detik). */
+function SedangDinyalakan({ className }: { className?: string }) {
+  return (
+    <div role="status" aria-live="polite" className={cn("flex items-start gap-3 rounded-card border border-line bg-surface p-4", className)}>
+      <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-brand motion-reduce:animate-none" aria-hidden />
+      <div className="min-w-0">
+        <p className="font-semibold text-ink">Layanan rekomendasi sedang dinyalakan</p>
+        <p className="mt-0.5 text-sm text-ink-2">
+          Setelah lama tidak dipakai, layanan perlu waktu untuk hidup lagi, biasanya kurang dari 1 menit. Tidak perlu menekan ulang.
+          Pencatatan tetap bisa dipakai di menu lain.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function StatusLayanan() {
   const h = useAiHealth();
+  const lama = useMenungguLama(h.isFetching);
   const ok = h.isSuccess && h.data.status === "ok";
+  if (lama) return <SedangDinyalakan className="mt-5" />;
   return (
     <div
       role="status"
@@ -42,7 +60,9 @@ function StatusLayanan() {
       )}
     >
       {h.isPending ? (
-        <Skeleton className="h-6 w-48" />
+        <p className="flex items-center gap-2 text-base text-ink-2">
+          <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> Memeriksa layanan rekomendasi…
+        </p>
       ) : (
         <>
           {ok ? <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden /> : <CircleAlert className="size-5 shrink-0 text-warn" aria-hidden />}
@@ -71,11 +91,13 @@ type Mutasi = {
 };
 
 function Bagian({ judul, ket, mutasi }: { judul: string; ket: string; mutasi: Mutasi }) {
+  const lama = useMenungguLama(mutasi.isPending);
   return (
     <section className="mt-7" aria-label={judul}>
       <h2 className="text-lg font-bold text-ink">{judul}</h2>
       <p className="mt-0.5 text-sm text-ink-2">{ket}</p>
       <div className="mt-3 flex flex-col gap-3">
+        {lama && <SedangDinyalakan />}
         {mutasi.isError && <Alert title="Rekomendasi belum bisa dibuat">{pesanAi(mutasi.error)}</Alert>}
         {mutasi.data && (
           <HasilAi dataBasis={mutasi.data.data_basis} result={mutasi.data.result}>
@@ -100,6 +122,7 @@ function Bagian({ judul, ket, mutasi }: { judul: string; ket: string; mutasi: Mu
 function Penjelasan({ hasil }: { hasil: unknown }) {
   const p = usePenjelasan();
   const [buka, setBuka] = useState(false);
+  const lama = useMenungguLama(p.isPending);
   if (!buka)
     return (
       <Button
@@ -119,7 +142,11 @@ function Penjelasan({ hasil }: { hasil: unknown }) {
     <div className="mt-3 rounded-card border border-line bg-surface p-4" aria-live="polite">
       <p className="text-sm font-semibold text-ink-2">Penjelasan</p>
       {p.isPending ? (
-        <Skeleton className="mt-2 h-16" />
+        lama ? (
+          <SedangDinyalakan className="mt-2" />
+        ) : (
+          <Skeleton className="mt-2 h-16" />
+        )
       ) : p.isError ? (
         <div className="mt-2">
           <p className="text-base text-ink">{pesanAi(p.error)}</p>

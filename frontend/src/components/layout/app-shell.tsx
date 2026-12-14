@@ -37,8 +37,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-62 flex-col border-r border-line bg-surface lg:flex">
         <div className="flex h-16 items-center gap-2.5 px-5">
-          <span className="text-lg font-extrabold tracking-tight text-ink">Untung Lestari</span>
-          <span className="rounded-md bg-brand-tint px-1.5 py-0.5 text-caption font-bold text-brand">UD</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG statis kecil, tidak perlu optimasi gambar */}
+          <img src="/logo-ud-ul.svg" alt="" width={36} height={36} className="size-9 shrink-0" />
+          <span className="min-w-0 truncate text-base font-bold tracking-tight whitespace-nowrap text-ink">UD Untung Lestari</span>
         </div>
         <div className="px-4 pb-3">
           <button

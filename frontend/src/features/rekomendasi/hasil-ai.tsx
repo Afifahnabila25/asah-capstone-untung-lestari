@@ -18,15 +18,18 @@ export function HasilAi({ dataBasis, result, children }: { dataBasis?: string; r
   );
 }
 
+/** Kunci berakhiran _persen/_pct/_percent: label tanpa kata "persen", nilai diberi "%". */
+const PERSEN = /_(persen|pct|percent)$/i;
+
 const label = (k: string) => {
-  const t = k.replace(/_/g, " ").trim();
+  const t = k.replace(PERSEN, "").replace(/_/g, " ").trim();
   return t ? t[0].toUpperCase() + t.slice(1) : k;
 };
 const KUNCI_NAMA = ["nama", "nama_pengepul", "pengepul", "label", "judul"];
 
-function teks(v: unknown): string {
+function teks(v: unknown, kunci = ""): string {
   if (v === null || v === undefined || v === "") return "—";
-  if (typeof v === "number") return formatAngka(v);
+  if (typeof v === "number") return PERSEN.test(kunci) ? `${formatAngka(v)}%` : formatAngka(v);
   if (typeof v === "boolean") return v ? "Ya" : "Tidak";
   if (typeof v === "string") return v;
   return JSON.stringify(v);
@@ -57,7 +60,7 @@ function Nilai({ v }: { v: unknown }) {
         {entri.map(([k, x]) => (
           <div key={k} className="flex items-baseline justify-between gap-4 py-3">
             <dt className="shrink-0 text-sm text-ink-2">{label(k)}</dt>
-            <dd className="num min-w-0 text-right font-semibold break-words text-ink">{teks(x)}</dd>
+            <dd className="num min-w-0 text-right font-semibold break-words text-ink">{teks(x, k)}</dd>
           </div>
         ))}
       </dl>
@@ -78,7 +81,7 @@ function Baris({ v }: { v: unknown }) {
         {lain.map(([k, x]) => (
           <div key={k} className="flex gap-1">
             <dt className="text-ink-2">{label(k)}:</dt>
-            <dd className="num font-semibold text-ink">{teks(x)}</dd>
+            <dd className="num font-semibold text-ink">{teks(x, k)}</dd>
           </div>
         ))}
       </dl>

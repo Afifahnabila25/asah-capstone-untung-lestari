@@ -44,7 +44,12 @@ export function DashboardView() {
       <section className="bg-brand text-on-brand">
         <div className="mx-auto max-w-5xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-12 lg:px-8 lg:pt-8 lg:pb-14">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+            {/* Di ponsel tidak ada sidebar, jadi logo tampil di pita; latar putih agar hijau logo tetap kontras di atas teal. */}
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white shadow-card lg:hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG statis kecil */}
+              <img src="/logo-ud-ul.svg" alt="" width={36} height={36} className="size-9" />
+            </span>
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-on-brand-2">
                 {sapaan()}
                 {me.data ? `, ${me.data.username}` : ""}

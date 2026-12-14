@@ -161,6 +161,16 @@ const kg = (n: number) => `${n.toLocaleString("id-ID")} kg`;
 
 let hitungPenjelasan = 0;
 
+/** Meniru cold start layanan AI (info tim AI: 32–45 detik di Azure; di mock dipersingkat ~8 detik untuk panggilan pertama). */
+let aiHidup = false;
+async function tundaAi(ms: number) {
+  if (!aiHidup) {
+    aiHidup = true;
+    await delay(8000);
+  }
+  await delay(ms);
+}
+
 export const handlers = [
   // §11 Auth
   http.post(`${P}/auth/login`, async ({ request }) => {
@@ -754,12 +764,12 @@ export const handlers = [
 
   // §24-30 AI lewat BE. Semua hasil fiktif dan membawa data_basis.
   http.get(`${P}/ai/health`, async ({ request }) => {
-    await tunda();
+    await tundaAi(300);
     if (!authed(request)) return unauth();
     return ok("Layanan AI tersedia", { status: "ok", data_basis: "simulasi" });
   }),
   http.post(`${P}/ai/peringkat-pengepul`, async ({ request }) => {
-    await delay(1200);
+    await tundaAi(1200);
     if (!authed(request)) return unauth();
     const peringkat = db.pengepul
       .map((p) => ({
@@ -771,7 +781,7 @@ export const handlers = [
     return ok("Peringkat pengepul berhasil dibuat", { data_basis: "simulasi", result: peringkat });
   }),
   http.post(`${P}/ai/prediksi-rendemen`, async ({ request }) => {
-    await delay(1000);
+    await tundaAi(1000);
     if (!authed(request)) return unauth();
     return ok("Prediksi rendemen berhasil dibuat", {
       data_basis: "simulasi",
@@ -779,7 +789,7 @@ export const handlers = [
     });
   }),
   http.post(`${P}/ai/penjelasan`, async ({ request }) => {
-    await delay(1500);
+    await tundaAi(1500);
     if (!authed(request)) return unauth();
     // Setiap permintaan ketiga meniru Gen AI gagal: tetap 200 dengan teks fallback (§28).
     hitungPenjelasan += 1;
