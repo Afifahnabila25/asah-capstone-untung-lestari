@@ -120,6 +120,7 @@ def get_production(item_id: int, _: dict = Depends(get_current_user), db: Sessio
 @router.post("/hasil-produksi", status_code=201)
 def create_production(body: ProductionBody, user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     try:
+        _lock_stock(db)
         batch = _one(db, "SELECT id,tanggal_mulai,total_berat_gabah FROM kloter_penggilingan WHERE id=:id FOR UPDATE",
                      {"id": body.kloter_penggilingan_id})
         if not batch: _raise(422, "Data tidak valid", "VALIDATION_ERROR", [{"field":"kloter_penggilingan_id","message":"Kloter penggilingan tidak ditemukan"}])
