@@ -525,6 +525,13 @@ def update_penggilingan(item_id:int,body:BatchBody, _:dict=Depends(get_current_u
         if not current:_raise(404,"Kloter penggilingan tidak ditemukan","NOT_FOUND",None)
         if _one(db,"SELECT id FROM hasil_produksi WHERE kloter_penggilingan_id=:id",{"id":item_id}):
             _raise(409,"Kloter sudah memiliki hasil produksi","CONFLICT",None)
+        # Kunci semua lot lama dan baru dalam urutan konsisten. Pembuatan kloter
+        # penggilingan juga mengunci baris lot, sehingga dua perubahan tidak dapat
+        # memakai alokasi gabah kering yang sama secara bersamaan.
+        lot_ids=sorted({int(x["lot_id"]) for x in current["lots"]} | {line.lot_id for line in body.lots})
+        for lot_id in lot_ids:
+            if not _one(db,"SELECT id FROM lots WHERE id=:id FOR UPDATE",{"id":lot_id}):
+                _raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"lots","message":f"Lot {lot_id} tidak ditemukan"}])
         db.execute(text("DELETE FROM kloter_penggilingan_lots WHERE kloter_penggilingan_id=:id"),{"id":item_id})
         for line in body.lots:
             dried=_number(db.execute(text("SELECT COALESCE(SUM(berat_digunakan),0) FROM kloter_pengeringan_lots WHERE lot_id=:id"),{"id":line.lot_id}).scalar_one())
