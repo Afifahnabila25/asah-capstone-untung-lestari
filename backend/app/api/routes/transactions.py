@@ -332,7 +332,7 @@ def list_lot(_: dict = Depends(get_current_user), db: Session = Depends(get_db))
 
 
 def _lot_history(db: Session, lot_id: int):
-    purchase = _one(db, "SELECT tanggal_masuk FROM lots WHERE id=:id", {"id":lot_id})
+    purchase = _one(db, "SELECT tanggal_masuk,status FROM lots WHERE id=:id", {"id":lot_id})
     if not purchase:
         return None
     history = [{"status":"diterima","tanggal":str(purchase["tanggal_masuk"])}]
@@ -353,7 +353,8 @@ def _lot_history(db: Session, lot_id: int):
         JOIN kloter_penggilingan_lots x ON x.kloter_penggilingan_id=h.kloter_penggilingan_id
         WHERE x.lot_id=:id ORDER BY h.tanggal_produksi DESC LIMIT 1
     """, {"id":lot_id})
-    if completed: history.append({"status":"selesai","tanggal":str(completed["tanggal_produksi"])})
+    if completed and purchase["status"] == "selesai":
+        history.append({"status":"selesai","tanggal":str(completed["tanggal_produksi"])})
     return history
 
 
