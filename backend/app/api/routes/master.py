@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -15,6 +15,14 @@ class KontakBody(BaseModel):
     nama: str = Field(min_length=1, max_length=150)
     alamat: str = ""
     no_telepon: str = ""
+
+    @field_validator("nama")
+    @classmethod
+    def nama_tidak_boleh_kosong(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Nama wajib diisi")
+        return value
 
 
 def _contact(row: dict, pengepul: bool = False) -> dict:
