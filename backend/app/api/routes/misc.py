@@ -1,7 +1,7 @@
 from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -25,6 +25,14 @@ class ExpenseBody(BaseModel):
     jenis_biaya: str = Field(min_length=1, max_length=120)
     jumlah: float = Field(gt=0)
     keterangan: str = ""
+
+    @field_validator("jenis_biaya")
+    @classmethod
+    def jenis_tidak_boleh_kosong(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Jenis biaya wajib diisi")
+        return value
 
 
 @router.get("/biaya-operasional")
