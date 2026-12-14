@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.api.routes import auth, inventory, master, transactions
+from app.api.routes import auth, inventory, master, misc, transactions
 from app.core.config import settings
 from app.core.database import check_database
 from app.core.responses import error, success
@@ -84,3 +84,4 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(master.router, prefix="/api/v1")
 app.include_router(transactions.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
+app.include_router(misc.router, prefix="/api/v1")
