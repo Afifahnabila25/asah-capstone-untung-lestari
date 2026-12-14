@@ -1,4 +1,4 @@
-name: Backend syntax check
+name: Backend checks
 
 on:
   push:
@@ -13,8 +13,11 @@ on:
       - ".github/workflows/backend-check.yml"
 
 jobs:
-  compile:
+  checks:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://test:test@127.0.0.1:5432/test_db
+      JWT_SECRET: test-only-secret-that-is-long-enough-for-hs256
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,3 +29,6 @@ jobs:
         run: pip install -r backend/requirements.txt
       - name: Check Python syntax
         run: python -m compileall -q backend/app
+      - name: Run API contract smoke tests
+        working-directory: backend
+        run: python -m unittest discover -s tests -v
