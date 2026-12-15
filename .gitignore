@@ -1,0 +1,15 @@
+# Tool AI pribadi (Claude Code, skill, agent)
+.claude/
+
+# File kerja sementara & log tool desain Impeccable
+.impeccable/tmp/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+**/.impeccable/hook.cache.json
+
+# Umum
+.DS_Store
+Thumbs.db
+.env*
+!.env.example
+node_modules/
