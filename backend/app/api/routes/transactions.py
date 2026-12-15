@@ -537,13 +537,15 @@ def create_penggilingan(body:BatchBody,user:dict=Depends(get_current_user),db:Se
 def update_penggilingan(item_id:int,body:BatchBody, _:dict=Depends(get_current_user),db:Session=Depends(get_db)):
     _validate_batch_lines(body)
     try:
+        # Serialisasikan perubahan kloter dengan pencatatan hasil produksi,
+        # yang juga mengunci baris kloter ini sebelum membuat hasil.
+        batch_lock=_one(db,"SELECT id FROM kloter_penggilingan WHERE id=:id FOR UPDATE",{"id":item_id})
+        if not batch_lock:_raise(404,"Kloter penggilingan tidak ditemukan","NOT_FOUND",None)
         current=_batch_detail(db,item_id,"penggilingan")
-        if not current:_raise(404,"Kloter penggilingan tidak ditemukan","NOT_FOUND",None)
         if _one(db,"SELECT id FROM hasil_produksi WHERE kloter_penggilingan_id=:id",{"id":item_id}):
             _raise(409,"Kloter sudah memiliki hasil produksi","CONFLICT",None)
-        # Kunci semua lot lama dan baru dalam urutan konsisten. Pembuatan kloter
-        # penggilingan juga mengunci baris lot, sehingga dua perubahan tidak dapat
-        # memakai alokasi gabah kering yang sama secara bersamaan.
+        # Kunci semua lot lama dan baru dalam urutan konsisten agar alokasi
+        # gabah kering tidak dipakai bersamaan oleh transaksi lain.
         lot_ids=sorted({int(x["lot_id"]) for x in current["lots"]} | {line.lot_id for line in body.lots})
         for lot_id in lot_ids:
             if not _one(db,"SELECT id FROM lots WHERE id=:id FOR UPDATE",{"id":lot_id}):
@@ -571,11 +573,16 @@ def update_penggilingan(item_id:int,body:BatchBody, _:dict=Depends(get_current_u
 @router.delete("/kloter-penggilingan/{item_id}")
 def delete_penggilingan(item_id:int, _:dict=Depends(get_current_user),db:Session=Depends(get_db)):
     try:
-        if not _one(db,"SELECT id FROM kloter_penggilingan WHERE id=:id",{"id":item_id}):
+        # Kunci baris kloter yang sama dengan endpoint pencatatan hasil produksi
+        # supaya penghapusan tidak berlomba dengan pembuatan hasil produksi.
+        batch_lock=_one(db,"SELECT id FROM kloter_penggilingan WHERE id=:id FOR UPDATE",{"id":item_id})
+        if not batch_lock:
             _raise(404,"Kloter penggilingan tidak ditemukan","NOT_FOUND",None)
+        current=_batch_detail(db,item_id,"penggilingan")
+        for lot_id in sorted(x["lot_id"] for x in current["lots"]):
+            db.execute(text("SELECT id FROM lots WHERE id=:id FOR UPDATE"),{"id":lot_id})
         if _one(db,"SELECT id FROM hasil_produksi WHERE kloter_penggilingan_id=:id",{"id":item_id}):
             _raise(409,"Kloter sudah memiliki hasil produksi. Hapus hasilnya terlebih dahulu.","CONFLICT",None)
-        current=_batch_detail(db,item_id,"penggilingan")
         db.execute(text("DELETE FROM kloter_penggilingan_lots WHERE kloter_penggilingan_id=:id"),{"id":item_id})
         db.execute(text("DELETE FROM kloter_penggilingan WHERE id=:id"),{"id":item_id})
         _refresh_lot_status(db, [x["lot_id"] for x in current["lots"]])
