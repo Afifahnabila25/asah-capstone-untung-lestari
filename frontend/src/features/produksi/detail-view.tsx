@@ -249,7 +249,7 @@ function RingkasHasil({ total, gabah }: { total: number; gabah: number }) {
         </div>
       </dl>
       <p className="num mt-3 border-t border-line pt-3 text-sm text-ink-2">
-        Perkiraan = beras ÷ {formatKg(gabah)} gabah giling. Angka resmi menunggu perhitungan dari server.
+        Perkiraan = PK ÷ {formatKg(gabah)} gabah giling. Angka resmi menunggu perhitungan dari server.
       </p>
     </div>
   );
@@ -380,7 +380,7 @@ function FormHasil({ k, awal, onSelesai, polos }: { k: KloterDetail; awal?: Hasi
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Berat beras"
+          label="Berat PK"
           error={errServer.berat ?? (coba ? errBerat : null) ?? undefined}
           hint={
             Number.isFinite(r) && r <= 100
