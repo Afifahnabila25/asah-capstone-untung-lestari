@@ -80,9 +80,9 @@ export function DashboardView() {
           </div>
         ) : (
           <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-4", dash.isFetching && d && "opacity-70 transition-opacity")}>
-            <Stat label="Stok beras" value={d && formatKg(d.stok_beras)} sub="per hari ini" lead />
+            <Stat label="Stok PK" value={d && formatKg(d.stok_pk)} sub="per hari ini" lead />
             <Stat label="Gabah dibeli" value={d && formatKg(d.total_pembelian_gabah)} />
-            <Stat label="Beras dihasilkan" value={d && formatKg(d.total_hasil_beras)} />
+            <Stat label="PK dihasilkan" value={d && formatKg(d.total_hasil_pk)} />
             <Stat
               label="Penjualan"
               value={d && formatRupiahRingkas(d.total_penjualan)}
