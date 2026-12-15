@@ -19,19 +19,19 @@ export function StokView() {
   return (
     <>
       <PageHeader
-        title="Stok Beras"
+        title="Stok PK"
         narrow
         actions={
           <span className="hidden lg:block">
             <Link href="/penjualan/baru" className={buttonClasses({ size: "sm" })}>
-              <Truck className="size-4" aria-hidden /> Jual Beras
+              <Truck className="size-4" aria-hidden /> Jual PK
             </Link>
           </span>
         }
       />
       <div className="mx-auto max-w-2xl px-4 pt-4 pb-28 lg:px-8 lg:pb-10">
         <section aria-label="Stok tersedia" className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
-          <p className="text-sm text-ink-2">Beras tersedia</p>
+          <p className="text-sm text-ink-2">PK tersedia</p>
           {stok.isPending ? (
             <Skeleton className="mt-1 h-10 w-40" />
           ) : stok.isError ? (
@@ -41,7 +41,7 @@ export function StokView() {
           )}
         </section>
 
-        <h2 className="mt-7 mb-2 text-lg font-bold text-ink">Keluar masuk beras</h2>
+        <h2 className="mt-7 mb-2 text-lg font-bold text-ink">Keluar masuk PK</h2>
         {mutasi.isPending ? (
           <Skeleton className="h-64 rounded-card" />
         ) : mutasi.isError ? (
@@ -52,8 +52,8 @@ export function StokView() {
           <div className="rounded-card border border-line bg-surface">
             <EmptyState
               icon={<Warehouse className="size-6" aria-hidden />}
-              title="Belum ada beras masuk atau keluar."
-              text="Stok bertambah saat hasil giling dicatat, dan berkurang saat beras dijual."
+              title="Belum ada PK masuk atau keluar."
+              text="Stok bertambah saat hasil giling dicatat, dan berkurang saat PK dijual."
             />
           </div>
         ) : (
@@ -66,7 +66,7 @@ export function StokView() {
       </div>
       <StickyAction>
         <Link href="/penjualan/baru" className={buttonClasses({ block: true })}>
-          <Truck className="size-5" aria-hidden /> Jual Beras
+          <Truck className="size-5" aria-hidden /> Jual PK
         </Link>
       </StickyAction>
     </>
@@ -79,7 +79,7 @@ function BarisMutasi({ m }: { m: MutasiStok }) {
   const namaPabrik = usePabrikNama();
   const masuk = m.jenis_mutasi === "masuk";
 
-  let judul = masuk ? "Beras masuk" : "Beras keluar";
+  let judul = masuk ? "PK masuk" : "PK keluar";
   let href: string | null = null;
   if (m.sumber === "hasil_produksi") {
     const h = hasil.data?.find((x) => x.id === m.referensi_id);
