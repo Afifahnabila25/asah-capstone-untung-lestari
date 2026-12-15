@@ -56,7 +56,7 @@ const pembelian: PembelianDetail[] = [
 ];
 
 /**
- * Kloter contoh, selaras dengan lot di atas: nota 1–4 sudah jadi beras, nota 5 sedang
+ * Kloter contoh, selaras dengan lot di atas: nota 1–4 sudah menjadi PK, nota 5 sedang
  * digiling (menunggu hasil), nota 6–7 sedang dikeringkan, nota 8–9 baru diterima.
  * Berat giling < berat kering karena gabah menyusut setelah dikeringkan.
  */
@@ -77,14 +77,14 @@ const kloterPenggilingan: KloterDetail[] = [
 ];
 
 const hasil: HasilProduksi[] = [
-  { id: 1, kloter_penggilingan_id: 1, tanggal_produksi: "2026-11-12", berat_beras: 2290 },
-  { id: 2, kloter_penggilingan_id: 2, tanggal_produksi: "2026-11-26", berat_beras: 2130 },
+  { id: 1, kloter_penggilingan_id: 1, tanggal_produksi: "2026-11-12", berat_pk: 2290 },
+  { id: 2, kloter_penggilingan_id: 2, tanggal_produksi: "2026-11-26", berat_pk: 2130 },
 ];
 
 const penjualan: PenjualanDetail[] = [
-  { id: 1, tanggal: "2026-11-18", pabrik_id: 1, berat_beras: 1500, harga_per_kg: 12000, total_penjualan: 18_000_000 },
-  { id: 2, tanggal: "2026-11-29", pabrik_id: 2, berat_beras: 2000, harga_per_kg: 12100, total_penjualan: 24_200_000 },
-  { id: 3, tanggal: "2026-12-06", pabrik_id: 1, berat_beras: 300, harga_per_kg: 12000, total_penjualan: 3_600_000 },
+  { id: 1, tanggal: "2026-11-18", pabrik_id: 1, berat_pk: 1500, harga_per_kg: 12000, total_penjualan: 18_000_000 },
+  { id: 2, tanggal: "2026-11-29", pabrik_id: 2, berat_pk: 2000, harga_per_kg: 12100, total_penjualan: 24_200_000 },
+  { id: 3, tanggal: "2026-12-06", pabrik_id: 1, berat_pk: 300, harga_per_kg: 12000, total_penjualan: 3_600_000 },
 ];
 
 const biaya: BiayaOperasional[] = [
@@ -167,6 +167,6 @@ export function dalamRentang(tanggal: string, mulai?: string | null, akhir?: str
 }
 
 /** Stok = seluruh hasil produksi dikurangi seluruh penjualan. */
-export function stokBeras() {
-  return hasil.reduce((s, h) => s + h.berat_beras, 0) - penjualan.reduce((s, j) => s + j.berat_beras, 0);
+export function stokPk() {
+  return hasil.reduce((s, h) => s + h.berat_pk, 0) - penjualan.reduce((s, j) => s + j.berat_pk, 0);
 }
