@@ -173,7 +173,7 @@ def update_production(item_id:int,body:ProductionBody, _:dict=Depends(get_curren
         if body.tanggal_produksi > date.today(): issues.append({"field":"tanggal_produksi","message":"Tanggal tidak boleh di masa depan"})
         if body.berat_beras > _num(batch["total_berat_gabah"]): issues.append({"field":"berat_beras","message":"Berat PK tidak boleh melebihi berat gabah yang digiling"})
         if issues:_raise(422,"Data tidak valid","VALIDATION_ERROR",issues)
-        available=_stock(db)+_num(old["berat_beras"])
+        available=_stock(db)+_num(old["berat_pk"])
         if body.berat_beras>available:
             _raise(409,"Stok PK tidak mencukupi","INSUFFICIENT_STOCK",{"requested":body.berat_beras,"available":available})
         db.execute(text("""
@@ -196,7 +196,7 @@ def delete_production(item_id:int, _:dict=Depends(get_current_user),db:Session=D
         _lock_stock(db)
         old=_one(db,"SELECT * FROM hasil_produksi WHERE id=:id FOR UPDATE",{"id":item_id})
         if not old:_raise(404,"Hasil produksi tidak ditemukan","NOT_FOUND",None)
-        if _stock(db)-_num(old["berat_beras"]) < 0:
+        if _stock(db)-_num(old["berat_pk"]) < 0:
             _raise(409,"Hasil produksi tidak dapat dihapus karena sebagian PK sudah terjual","CONFLICT",None)
         batch_id=int(old["kloter_penggilingan_id"])
         lot_rows=_rows(db,"SELECT lot_id FROM kloter_penggilingan_lots WHERE kloter_penggilingan_id=:id",{"id":batch_id})
@@ -283,7 +283,7 @@ def update_sale(item_id:int,body:SaleBody, _:dict=Depends(get_current_user),db:S
         if body.tanggal>date.today():_raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"tanggal","message":"Tanggal tidak boleh di masa depan"}])
         if not _one(db,"SELECT id FROM pabrik WHERE id=:id",{"id":body.pabrik_id}):
             _raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"pabrik_id","message":"Pabrik tidak ditemukan"}])
-        available=_stock(db)+_num(old["berat_beras"])
+        available=_stock(db)+_num(old["berat_pk"])
         if body.berat_beras>available:
             _raise(409,"Stok PK tidak mencukupi","INSUFFICIENT_STOCK",{"requested":body.berat_beras,"available":available})
         db.execute(text("""
