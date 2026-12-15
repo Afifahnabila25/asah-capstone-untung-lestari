@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Factory, LayoutDashboard, LogOut, Menu, Plus, Truck, Wheat } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { env } from "@/lib/env";
 import { useLogout } from "@/features/auth/hooks";
 import { NavBadge } from "./nav-badge";
 import { navGroups } from "./nav-items";
@@ -80,9 +79,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="border-t border-line p-3">
-          {env.mocking && (
-            <p className="mb-2 rounded-[8px] bg-warn-tint px-2.5 py-2 text-sm text-warn">Mode data contoh: angka bukan data usaha.</p>
-          )}
           <button
             type="button"
             onClick={() => logout.mutate()}
