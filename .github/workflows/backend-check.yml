@@ -2,12 +2,12 @@ name: Backend checks
 
 on:
   push:
-    branches: [backend]
+    branches: [main]
     paths:
       - "backend/**"
       - ".github/workflows/backend-check.yml"
   pull_request:
-    branches: [backend]
+    branches: [main]
     paths:
       - "backend/**"
       - ".github/workflows/backend-check.yml"
