@@ -105,10 +105,10 @@ function AksiPenjualan({ j }: { j: PenjualanDetail }) {
         </Link>
         <TombolHapus
           judul={`Hapus penjualan No. ${j.id}?`}
-          dampak={<p>Stok beras bertambah lagi {formatKg(j.berat_pk)}.</p>}
+          dampak={<p>Stok PK bertambah lagi {formatKg(j.berat_pk)}.</p>}
           jalankan={() => hapus.mutateAsync()}
           onSelesai={() => {
-            toast("success", `Penjualan No. ${j.id} dihapus. Stok beras dikembalikan.`);
+            toast("success", `Penjualan No. ${j.id} dihapus. Stok PK dikembalikan.`);
             router.replace("/penjualan");
           }}
         />
