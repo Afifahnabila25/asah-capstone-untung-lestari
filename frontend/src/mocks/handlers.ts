@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from "msw";
-import { db, dalamRentang, stokBeras } from "./db";
+import { db, dalamRentang, stokPk } from "./db";
 import type { BiayaInput, HasilProduksiInput, PabrikInput, RiwayatTransaksi, KloterDetail, KloterInput, LotDetail, PembelianInput, PengepulInput, PenjualanInput } from "@/types/contract";
 
 const P = "*/api/v1";
@@ -164,7 +164,7 @@ let hitungPenjelasan = 0;
 // Model AI tiruan: angka dasar diambil dari response layanan AI asli (data sintetis).
 const AI_DASAR = { model_version: "ridge_pengepul_harga-sintetis-v1", data_basis: "sintetis" };
 const AI_PERINGATAN =
-  "DATA SIMULASI: angka ini berasal dari data contoh buatan, bukan data usaha UD Untung Lestari. Pakai sebagai gambaran, bukan patokan pasti.";
+  "DATA SIMULASI: angka ini PKal dari data contoh buatan, bukan data usaha UD Untung Lestari. Pakai sebagai gambaran, bukan patokan pasti.";
 const AI_PENGEPUL = [
   { pengepul: "Bu Sriyati", harga_tipikal: 7167, n_nota: 195, dasar: 0.6504 },
   { pengepul: "Bu Wartini", harga_tipikal: 7255, n_nota: 201, dasar: 0.6672 },
@@ -508,7 +508,7 @@ export const handlers = [
     if (!authed(request)) return unauth();
     const body = (await request.json()) as KloterInput;
     const details = cekKloter(body);
-    // Asumsi mock: gabah yang digiling berasal dari kloter pengeringan yang masih berlangsung,
+    // Asumsi mock: gabah yang digiling PKal dari kloter pengeringan yang masih berlangsung,
     // dan beratnya tidak lebih dari berat saat dikeringkan (gabah menyusut).
     const kering = db.kloterPengeringan.filter((k) => k.status === "berlangsung");
     body.lots?.forEach((r, i) => {
@@ -545,7 +545,7 @@ export const handlers = [
     const k = db.kloterPenggilingan.find((x) => x.id === Number(params.id));
     if (!k) return fail(404, "Kloter penggilingan tidak ditemukan", "NOT_FOUND", null);
     if (db.hasil.some((h) => h.kloter_penggilingan_id === k.id))
-      return ditolak("Kloter ini sudah punya catatan hasil beras. Hapus hasilnya dulu sebelum mengubah kloter.");
+      return ditolak("Kloter ini sudah punya catatan hasil PK. Hapus hasilnya dulu sebelum mengubah kloter.");
     const body = (await request.json()) as KloterInput;
     const details = cekKloter(body);
     // Asumsi mock: batas per lot = total berat lot itu di semua kloter pengeringan.
@@ -576,7 +576,7 @@ export const handlers = [
     if (i < 0) return fail(404, "Kloter penggilingan tidak ditemukan", "NOT_FOUND", null);
     const k = db.kloterPenggilingan[i];
     if (db.hasil.some((h) => h.kloter_penggilingan_id === k.id))
-      return ditolak("Kloter ini sudah punya catatan hasil beras. Hapus hasilnya dulu.");
+      return ditolak("Kloter ini sudah punya catatan hasil PK. Hapus hasilnya dulu.");
     db.kloterPenggilingan.splice(i, 1);
     rapikanStatusKering();
     rapikanStatusLot(k.lots.map((x) => x.lot_id));
@@ -601,16 +601,16 @@ export const handlers = [
     if (!body.tanggal_produksi) details.push({ field: "tanggal_produksi", message: "Tanggal wajib diisi" });
     else if (k && body.tanggal_produksi < k.tanggal_mulai)
       details.push({ field: "tanggal_produksi", message: "Tanggal tidak boleh sebelum penggilingan dimulai" });
-    if (!(body.berat_beras > 0)) details.push({ field: "berat_beras", message: "Berat beras harus lebih dari 0" });
-    else if (k && body.berat_beras > k.total_berat_gabah)
-      details.push({ field: "berat_beras", message: "Berat beras tidak mungkin melebihi berat gabah yang digiling" });
+    if (!(body.berat_pk > 0)) details.push({ field: "berat_pk", message: "Berat PK harus lebih dari 0" });
+    else if (k && body.berat_pk > k.total_berat_gabah)
+      details.push({ field: "berat_pk", message: "Berat PK tidak mungkin melebihi berat gabah yang digiling" });
     if (details.length) return fail(422, "Data tidak valid", "VALIDATION_ERROR", details);
 
     const baru = {
       id: Math.max(0, ...db.hasil.map((h) => h.id)) + 1,
       kloter_penggilingan_id: k!.id,
       tanggal_produksi: body.tanggal_produksi,
-      berat_beras: body.berat_beras,
+      berat_pk: body.berat_pk,
       catatan: body.catatan,
     };
     db.hasil.push(baru);
@@ -622,7 +622,7 @@ export const handlers = [
       );
       if (l.berat_tersedia === 0 && !masihDiproses) catatStatus(l, "selesai", body.tanggal_produksi);
     }
-    return ok("Hasil produksi berhasil dicatat", { ...baru, stok_bertambah: baru.berat_beras }, 201);
+    return ok("Hasil produksi berhasil dicatat", { ...baru, stok_bertambah: baru.berat_pk }, 201);
   }),
 
   http.put(`${P}/hasil-produksi/:id`, async ({ request, params }) => {
@@ -636,14 +636,14 @@ export const handlers = [
     if (!body.tanggal_produksi) details.push({ field: "tanggal_produksi", message: "Tanggal wajib diisi" });
     else if (body.tanggal_produksi < k.tanggal_mulai)
       details.push({ field: "tanggal_produksi", message: "Tanggal tidak boleh sebelum penggilingan dimulai" });
-    if (!(body.berat_beras > 0)) details.push({ field: "berat_beras", message: "Berat beras harus lebih dari 0" });
-    else if (body.berat_beras > k.total_berat_gabah)
-      details.push({ field: "berat_beras", message: "Berat beras tidak mungkin melebihi berat gabah yang digiling" });
+    if (!(body.berat_pk > 0)) details.push({ field: "berat_pk", message: "Berat PK harus lebih dari 0" });
+    else if (body.berat_pk > k.total_berat_gabah)
+      details.push({ field: "berat_pk", message: "Berat PK tidak mungkin melebihi berat gabah yang digiling" });
     if (details.length) return fail(422, "Data tidak valid", "VALIDATION_ERROR", details);
-    const sisa = stokBeras() - h.berat_beras + body.berat_beras;
+    const sisa = stokPk() - h.berat_pk + body.berat_pk;
     if (sisa < 0)
-      return fail(409, "Stok beras tidak mencukupi", "INSUFFICIENT_STOCK", { requested: h.berat_beras - body.berat_beras, available: stokBeras() });
-    Object.assign(h, { tanggal_produksi: body.tanggal_produksi, berat_beras: body.berat_beras, catatan: body.catatan });
+      return fail(409, "Stok PK tidak mencukupi", "INSUFFICIENT_STOCK", { requested: h.berat_pk - body.berat_pk, available: stokPk() });
+    Object.assign(h, { tanggal_produksi: body.tanggal_produksi, berat_pk: body.berat_pk, catatan: body.catatan });
     return ok("Hasil produksi berhasil diperbarui", h);
   }),
   http.delete(`${P}/hasil-produksi/:id`, async ({ request, params }) => {
@@ -652,8 +652,8 @@ export const handlers = [
     const i = db.hasil.findIndex((x) => x.id === Number(params.id));
     if (i < 0) return fail(404, "Hasil produksi tidak ditemukan", "NOT_FOUND", null);
     const h = db.hasil[i];
-    if (stokBeras() - h.berat_beras < 0)
-      return ditolak(`Beras dari hasil ini sudah terjual (stok sekarang ${kg(stokBeras())}). Ubah atau hapus penjualannya dulu.`);
+    if (stokPk() - h.berat_pk < 0)
+      return ditolak(`PK dari hasil ini sudah terjual (stok sekarang ${kg(stokPk())}). Ubah atau hapus penjualannya dulu.`);
     db.hasil.splice(i, 1);
     const k = db.kloterPenggilingan.find((x) => x.id === h.kloter_penggilingan_id);
     if (k && !db.hasil.some((x) => x.kloter_penggilingan_id === k.id)) {
@@ -667,14 +667,14 @@ export const handlers = [
   http.get(`${P}/stok`, async ({ request }) => {
     await tunda();
     if (!authed(request)) return unauth();
-    return ok("Data stok berhasil diambil", { produk: "Beras", satuan: "kg", stok_tersedia: stokBeras() });
+    return ok("Data stok berhasil diambil", { produk: "PK", satuan: "kg", stok_tersedia: stokPk() });
   }),
   http.get(`${P}/stok/mutasi`, async ({ request }) => {
     await tunda();
     if (!authed(request)) return unauth();
     const mutasi = [
-      ...db.hasil.map((h) => ({ jenis_mutasi: "masuk", sumber: "hasil_produksi", referensi_id: h.id, jumlah: h.berat_beras, tanggal: h.tanggal_produksi })),
-      ...db.penjualan.map((j) => ({ jenis_mutasi: "keluar", sumber: "penjualan", referensi_id: j.id, jumlah: j.berat_beras, tanggal: j.tanggal })),
+      ...db.hasil.map((h) => ({ jenis_mutasi: "masuk", sumber: "hasil_produksi", referensi_id: h.id, jumlah: h.berat_pk, tanggal: h.tanggal_produksi })),
+      ...db.penjualan.map((j) => ({ jenis_mutasi: "keluar", sumber: "penjualan", referensi_id: j.id, jumlah: j.berat_pk, tanggal: j.tanggal })),
     ]
       .sort((a, b) => a.tanggal.localeCompare(b.tanggal))
       .map((m, i) => ({ id: i + 1, ...m }))
@@ -703,24 +703,24 @@ export const handlers = [
     const details: Issue[] = [];
     if (!body.tanggal) details.push({ field: "tanggal", message: "Tanggal wajib diisi" });
     if (!db.pabrik.some((p) => p.id === body.pabrik_id)) details.push({ field: "pabrik_id", message: "Pabrik tidak ditemukan" });
-    if (!(body.berat_beras > 0)) details.push({ field: "berat_beras", message: "Berat harus lebih dari 0" });
+    if (!(body.berat_pk > 0)) details.push({ field: "berat_pk", message: "Berat harus lebih dari 0" });
     if (!(body.harga_per_kg > 0)) details.push({ field: "harga_per_kg", message: "Harga harus lebih dari 0" });
     if (details.length) return fail(422, "Data tidak valid", "VALIDATION_ERROR", details);
-    const tersedia = stokBeras();
-    if (body.berat_beras > tersedia)
-      return fail(409, "Stok beras tidak mencukupi", "INSUFFICIENT_STOCK", { requested: body.berat_beras, available: tersedia });
+    const tersedia = stokPk();
+    if (body.berat_pk > tersedia)
+      return fail(409, "Stok PK tidak mencukupi", "INSUFFICIENT_STOCK", { requested: body.berat_pk, available: tersedia });
 
     const baru = {
       id: Math.max(0, ...db.penjualan.map((j) => j.id)) + 1,
       tanggal: body.tanggal,
       pabrik_id: body.pabrik_id,
-      berat_beras: body.berat_beras,
+      berat_pk: body.berat_pk,
       harga_per_kg: body.harga_per_kg,
-      total_penjualan: Math.round(body.berat_beras * body.harga_per_kg),
+      total_penjualan: Math.round(body.berat_pk * body.harga_per_kg),
       catatan: body.catatan,
     };
     db.penjualan.push(baru);
-    return ok("Penjualan berhasil dicatat", { ...baru, stok_tersisa: stokBeras() }, 201);
+    return ok("Penjualan berhasil dicatat", { ...baru, stok_tersisa: stokPk() }, 201);
   }),
 
   http.put(`${P}/penjualan/:id`, async ({ request, params }) => {
@@ -732,18 +732,18 @@ export const handlers = [
     const details: Issue[] = [];
     if (!body.tanggal) details.push({ field: "tanggal", message: "Tanggal wajib diisi" });
     if (!db.pabrik.some((p) => p.id === body.pabrik_id)) details.push({ field: "pabrik_id", message: "Pabrik tidak ditemukan" });
-    if (!(body.berat_beras > 0)) details.push({ field: "berat_beras", message: "Berat harus lebih dari 0" });
+    if (!(body.berat_pk > 0)) details.push({ field: "berat_pk", message: "Berat harus lebih dari 0" });
     if (!(body.harga_per_kg > 0)) details.push({ field: "harga_per_kg", message: "Harga harus lebih dari 0" });
     if (details.length) return fail(422, "Data tidak valid", "VALIDATION_ERROR", details);
-    const tersedia = stokBeras() + j.berat_beras;
-    if (body.berat_beras > tersedia)
-      return fail(409, "Stok beras tidak mencukupi", "INSUFFICIENT_STOCK", { requested: body.berat_beras, available: tersedia });
+    const tersedia = stokPk() + j.berat_pk;
+    if (body.berat_pk > tersedia)
+      return fail(409, "Stok PK tidak mencukupi", "INSUFFICIENT_STOCK", { requested: body.berat_pk, available: tersedia });
     Object.assign(j, {
       tanggal: body.tanggal,
       pabrik_id: body.pabrik_id,
-      berat_beras: body.berat_beras,
+      berat_pk: body.berat_pk,
       harga_per_kg: body.harga_per_kg,
-      total_penjualan: Math.round(body.berat_beras * body.harga_per_kg),
+      total_penjualan: Math.round(body.berat_pk * body.harga_per_kg),
       catatan: body.catatan,
     });
     return ok("Penjualan berhasil diperbarui", j);
@@ -785,7 +785,7 @@ export const handlers = [
         `No. ${j.id}  Tanggal ${j.tanggal}`,
         `Kepada: ${pabrik}`,
         "",
-        `Beras ${kg(j.berat_beras)} (${Math.ceil(j.berat_beras / 50)} karung @50 kg)`,
+        `PK ${kg(j.berat_pk)} (${Math.ceil(j.berat_pk / 50)} karung @50 kg)`,
         ...(jenis === "invoice" ? [`Harga ${rp(j.harga_per_kg)}/kg`, `Total ${rp(j.total_penjualan)}`] : ["", "Penerima: ____________"]),
       ]);
     }),
@@ -938,7 +938,7 @@ export const handlers = [
         referensi_id: h.id,
         tanggal: h.tanggal_produksi,
         keterangan: `Dari kloter giling #${h.kloter_penggilingan_id}`,
-        berat: h.berat_beras,
+        berat: h.berat_pk,
         nilai: null,
       })),
       ...db.penjualan.map((j) => ({
@@ -946,7 +946,7 @@ export const handlers = [
         referensi_id: j.id,
         tanggal: j.tanggal,
         keterangan: namaPabrik(j.pabrik_id),
-        berat: j.berat_beras,
+        berat: j.berat_pk,
         nilai: j.total_penjualan,
       })),
       ...db.biaya.map((b) => ({
@@ -1003,8 +1003,8 @@ export const handlers = [
     const jual = db.penjualan.filter((j) => dalamRentang(j.tanggal, mulai, akhir));
     return ok("Dashboard berhasil diambil", {
       total_pembelian_gabah: beli.reduce((s, p) => s + p.total_berat_gabah, 0),
-      total_hasil_beras: hasil.reduce((s, h) => s + h.berat_beras, 0),
-      stok_beras: stokBeras(),
+      total_hasil_PK: hasil.reduce((s, h) => s + h.berat_pk, 0),
+      stok_PK: stokPk(),
       total_penjualan: jual.reduce((s, j) => s + j.total_penjualan, 0),
       jumlah_lot_aktif: db.lot.filter((l) => l.status !== "selesai").length,
       jumlah_kloter_berlangsung: [...db.kloterPengeringan, ...db.kloterPenggilingan].filter((k) => k.status === "berlangsung").length,
