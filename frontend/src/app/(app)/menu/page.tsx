@@ -5,7 +5,6 @@ import { PageHeader } from "@/components/layout/page-header";
 import { NavBadge } from "@/components/layout/nav-badge";
 import { navGroups } from "@/components/layout/nav-items";
 import { useLogout } from "@/features/auth/hooks";
-import { env } from "@/lib/env";
 
 export default function MenuPage() {
   const logout = useLogout();
@@ -38,7 +37,6 @@ export default function MenuPage() {
         >
           <LogOut className="size-5" aria-hidden /> Keluar
         </button>
-        {env.mocking && <p className="mt-4 px-1 text-sm text-ink-2">Mode data contoh aktif. Semua angka adalah contoh.</p>}
       </div>
     </>
   );
