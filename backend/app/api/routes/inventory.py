@@ -135,7 +135,7 @@ def create_production(body: ProductionBody, user: dict = Depends(get_current_use
             issues.append({"field":"berat_beras","message":"Berat PK tidak boleh melebihi berat gabah yang digiling"})
         if issues: _raise(422,"Data tidak valid","VALIDATION_ERROR",issues)
         row = _one(db, """
-          INSERT INTO hasil_produksi (kloter_penggilingan_id,tanggal_produksi,berat_pk AS berat_beras,catatan,created_by)
+          INSERT INTO hasil_produksi (kloter_penggilingan_id,tanggal_produksi,berat_pk,catatan,created_by)
           VALUES (:batch_id,:tanggal,:weight,:catatan,:user_id)
           RETURNING id
         """, {"batch_id":body.kloter_penggilingan_id,"tanggal":body.tanggal_produksi,
@@ -257,7 +257,7 @@ def create_sale(body:SaleBody,user:dict=Depends(get_current_user),db:Session=Dep
             _raise(409,"Stok PK tidak mencukupi","INSUFFICIENT_STOCK",{"requested":body.berat_beras,"available":available})
         total=body.berat_beras*body.harga_per_kg
         row=_one(db,"""
-          INSERT INTO penjualan(tanggal,pabrik_id,berat_pk AS berat_beras,harga_per_kg,total_penjualan,catatan,created_by)
+          INSERT INTO penjualan(tanggal,pabrik_id,berat_pk,harga_per_kg,total_penjualan,catatan,created_by)
           VALUES(:tanggal,:pabrik,:weight,:price,:total,:catatan,:user_id) RETURNING id
         """,{"tanggal":body.tanggal,"pabrik":body.pabrik_id,"weight":body.berat_beras,"price":body.harga_per_kg,
              "total":total,"catatan":body.catatan,"user_id":int(user["id"])})
