@@ -23,7 +23,7 @@ function pesanStok(err: unknown) {
   if (!(err instanceof ApiError) || err.code !== "INSUFFICIENT_STOCK") return null;
   const d = err.details as { requested?: number; available?: number } | null;
   if (typeof d?.requested !== "number" || typeof d?.available !== "number") return `${err.message}.`;
-  return `Stok beras tidak cukup: diminta ${formatKg(d.requested)}, tersedia ${formatKg(d.available)}.`;
+  return `Stok PK tidak cukup: diminta ${formatKg(d.requested)}, tersedia ${formatKg(d.available)}.`;
 }
 
 /** Form catat penjualan; dengan `ubah` menjadi form ubah penjualan itu (PUT, kontrak §31). */
@@ -43,22 +43,22 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
       ? {
           tanggal: ubah.tanggal,
           pabrik_id: String(ubah.pabrik_id),
-          berat_beras: rapikanAngka(String(ubah.berat_beras)),
+          berat_pk: rapikanAngka(String(ubah.berat_pk)),
           harga_per_kg: rapikanAngka(String(ubah.harga_per_kg)),
           catatan: ubah.catatan ?? "",
         }
-      : { tanggal: hariIni(), pabrik_id: "", berat_beras: "", harga_per_kg: "", catatan: "" },
+      : { tanggal: hariIni(), pabrik_id: "", berat_pk: "", harga_per_kg: "", catatan: "" },
     mode: "onTouched",
   });
   const { register, control, formState, setValue } = form;
   const { errors } = formState;
-  const [tanggal, berat, harga] = useWatch({ control, name: ["tanggal", "berat_beras", "harga_per_kg"] });
+  const [tanggal, berat, harga] = useWatch({ control, name: ["tanggal", "berat_pk", "harga_per_kg"] });
 
   const kg = parseAngka(berat);
   const rp = parseAngka(harga);
   const total = kg > 0 && rp > 0 ? Math.round(kg * rp) : null;
   // Saat mengubah, berat penjualan ini sendiri kembali menjadi stok yang bisa dipakai.
-  const tersedia = stok.data ? stok.data.stok_tersedia + (ubah?.berat_beras ?? 0) : undefined;
+  const tersedia = stok.data ? stok.data.stok_tersedia + (ubah?.berat_pk ?? 0) : undefined;
   // Hanya peringatan: keputusan akhir ada di server karena stok bisa berubah.
   const lebih = tersedia !== undefined && kg > tersedia;
 
@@ -76,7 +76,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
       perbarui.mutate(keRequest(v), {
         ...opsi,
         onSuccess: () => {
-          toast("success", "Penjualan diperbarui. Stok beras disesuaikan.");
+          toast("success", "Penjualan diperbarui. Stok PK disesuaikan.");
           router.replace(`/penjualan/${ubah.id}`);
         },
       });
@@ -90,13 +90,13 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
     });
   });
 
-  const angkaProps = (name: "berat_beras" | "harga_per_kg") =>
+  const angkaProps = (name: "berat_pk" | "harga_per_kg") =>
     register(name, { onBlur: (e) => setValue(name, rapikanAngka(e.target.value)) });
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex min-h-dvh flex-col lg:min-h-0">
       <PageHeader
-        title={ubah ? "Ubah Penjualan" : "Catat Penjualan Beras"}
+        title={ubah ? "Ubah Penjualan" : "Catat Penjualan PK"}
         backHref={ubah ? `/penjualan/${ubah.id}` : "/penjualan"}
         backLabel={ubah ? "Batal, kembali ke detail penjualan" : "Batal, kembali ke daftar penjualan"}
         narrow
@@ -158,9 +158,9 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
             )}
           </Field>
           <Field
-            label="Berat beras"
+            label="Berat PK"
             className="col-span-2 min-[400px]:col-span-1"
-            error={errors.berat_beras?.message}
+            error={errors.berat_pk?.message}
             hint={tersedia !== undefined ? (ubah ? `Bisa dipakai: ${formatKg(tersedia)} (termasuk penjualan ini)` : `Stok: ${formatKg(tersedia)}`) : undefined}
           >
             {({ id, describedBy, invalid }) => (
@@ -172,7 +172,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
                 suffix="kg"
                 aria-describedby={describedBy}
                 aria-invalid={invalid}
-                {...angkaProps("berat_beras")}
+                {...angkaProps("berat_pk")}
               />
             )}
           </Field>
