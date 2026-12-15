@@ -23,7 +23,7 @@ function kelompokBulan(list: Penjualan[]): Bulan[] {
       map.set(key, b);
     }
     b.items.push(p);
-    b.kg += p.berat_beras;
+    b.kg += p.berat_pk;
     b.rp += p.total_penjualan;
   }
   return [...map.values()];
@@ -37,7 +37,7 @@ export function PenjualanListView() {
   return (
     <>
       <PageHeader
-        title="Penjualan Beras"
+        title="Penjualan PK"
         description={q.data ? `${q.data.length} penjualan tercatat` : undefined}
         actions={
           <span className="hidden lg:block">
@@ -58,7 +58,7 @@ export function PenjualanListView() {
           <div className="rounded-card border border-line bg-surface">
             <EmptyState
               icon={<Truck className="size-6" aria-hidden />}
-              text="Belum ada penjualan beras yang dicatat."
+              text="Belum ada penjualan PK yang dicatat."
               action={
                 <Link href="/penjualan/baru" className={buttonClasses()}>
                   <Plus className="size-5" aria-hidden /> Catat penjualan pertama
@@ -87,7 +87,7 @@ export function PenjualanListView() {
                           <span className="num block text-sm text-ink-2">{formatTanggal(p.tanggal)}</span>
                         </span>
                         <span className="shrink-0 text-right">
-                          <span className="num block text-base font-bold text-ink">{formatKg(p.berat_beras)}</span>
+                          <span className="num block text-base font-bold text-ink">{formatKg(p.berat_pk)}</span>
                           <span className="num block text-sm text-ink-2">{formatRupiah(p.total_penjualan)}</span>
                         </span>
                         <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
