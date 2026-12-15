@@ -58,8 +58,8 @@ export type PembelianDetail = PembelianRingkas & { lots: PembelianLot[]; catatan
 // §21 Dashboard
 export type Dashboard = {
   total_pembelian_gabah: number;
-  total_hasil_beras: number;
-  stok_beras: number;
+  total_hasil_pk: number;
+  stok_pk: number;
   total_penjualan: number;
   jumlah_lot_aktif: number;
   jumlah_kloter_berlangsung: number;
@@ -113,7 +113,7 @@ export type HasilProduksi = {
   id: number;
   kloter_penggilingan_id: number;
   tanggal_produksi: string;
-  berat_beras: number;
+  berat_pk: number;
   /** Tidak ada di contoh §17.2; dipakai bila BE mengirimkannya. */
   catatan?: string;
 };
@@ -121,7 +121,7 @@ export type HasilProduksi = {
 export type HasilProduksiInput = {
   kloter_penggilingan_id: number;
   tanggal_produksi: string;
-  berat_beras: number;
+  berat_pk: number;
   catatan: string;
 };
 
@@ -144,7 +144,7 @@ export type Penjualan = {
   id: number;
   tanggal: string;
   pabrik_id: number;
-  berat_beras: number;
+  berat_pk: number;
   harga_per_kg: number;
   total_penjualan: number;
 };
@@ -152,7 +152,7 @@ export type Penjualan = {
 export type PenjualanInput = {
   tanggal: string;
   pabrik_id: number;
-  berat_beras: number;
+  berat_pk: number;
   harga_per_kg: number;
   catatan: string;
 };
