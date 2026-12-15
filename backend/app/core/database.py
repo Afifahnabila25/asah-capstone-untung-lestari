@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
@@ -35,8 +35,21 @@ engine = create_engine(
     _database_url(),
     pool_pre_ping=True,
     pool_recycle=300,
-    connect_args={"options": "-csearch_path=app,public"},
 )
+
+
+@event.listens_for(engine, "connect")
+def set_app_search_path(dbapi_connection, _connection_record):
+    """Prioritize the application schema for every new pooled DB connection.
+
+    Supabase poolers may ignore PostgreSQL startup options such as search_path,
+    so set it after the physical connection has been established.
+    """
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("SET search_path TO app, public")
+    finally:
+        cursor.close()
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
