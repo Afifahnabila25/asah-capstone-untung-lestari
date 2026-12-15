@@ -1,0 +1,12 @@
+pandas
+numpy
+scikit-learn
+joblib
+fastapi
+uvicorn
+python-dotenv
+openpyxl
+google-genai>=3.7,<4
+pytest
+SciPy
+Pydantic
