@@ -43,7 +43,7 @@ export function ProduksiListView() {
   const list = q.data ?? [];
   const jalan = list.filter((k) => berlangsung(k.status));
   const lain = list.filter((k) => !berlangsung(k.status));
-  // Hasil beras hanya milik kloter penggilingan (§17); id kloter pengeringan bisa sama angkanya.
+  // Hasil PK hanya milik kloter penggilingan (§17); id kloter pengeringan bisa sama angkanya.
   const hasilPer = new Map(jenis === "penggilingan" ? (hasil.data ?? []).map((h) => [h.kloter_penggilingan_id, h]) : []);
   const baru = jenis === "pengeringan" ? "/produksi/pengeringan/baru" : "/produksi/penggilingan/baru";
 
@@ -95,14 +95,14 @@ export function ProduksiListView() {
               text={
                 jenis === "pengeringan"
                   ? "Kloter pengeringan mengumpulkan gabah dari satu atau beberapa lot yang dikeringkan bersama."
-                  : "Kloter penggilingan mengambil gabah yang sudah kering. Hasil beras dicatat per kloter."
+                  : "Kloter penggilingan mengambil gabah yang sudah kering. Hasil PK dicatat per kloter."
               }
             />
           </div>
         ) : (
           <div className="mt-6 flex flex-col gap-6">
             {jalan.length > 0 && (
-              <Kelompok judul={jenis === "pengeringan" ? "Sedang dikeringkan" : "Menunggu hasil beras"} n={jalan.length}>
+              <Kelompok judul={jenis === "pengeringan" ? "Sedang dikeringkan" : "Menunggu hasil PK"} n={jalan.length}>
                 {jalan.map((k) => (
                   <KloterRow key={k.id} jenis={jenis} k={k} hasil={hasilPer.get(k.id)} />
                 ))}
@@ -214,7 +214,7 @@ function KloterRow({ jenis, k, hasil }: { jenis: Jenis; k: KloterRingkas; hasil?
         </span>
         <span className="shrink-0 text-right">
           <span className="num block text-base font-bold text-ink">{formatKg(k.total_berat_gabah)}</span>
-          <span className="num block text-sm text-ink-2">{hasil ? `jadi ${formatKg(hasil.berat_beras)} beras` : "gabah"}</span>
+          <span className="num block text-sm text-ink-2">{hasil ? `jadi ${formatKg(hasil.berat_pk)} PK` : "gabah"}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden />
       </Link>
