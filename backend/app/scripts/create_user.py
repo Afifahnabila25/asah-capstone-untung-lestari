@@ -33,7 +33,7 @@ def main():
             raise SystemExit("Username sudah digunakan.")
         db.execute(
             text("""
-                INSERT INTO users (username, password_hash, full_name, is_active)
+                INSERT INTO app.users (username, password_hash, full_name, is_active)
                 VALUES (:username, :password_hash, :full_name, true)
             """),
             {
