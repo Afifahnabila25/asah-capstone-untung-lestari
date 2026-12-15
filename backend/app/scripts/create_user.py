@@ -26,7 +26,7 @@ def main():
 
     with SessionLocal.begin() as db:
         exists = db.execute(
-            text("SELECT 1 FROM users WHERE username=:username"),
+            text("SELECT 1 FROM app.users WHERE username=:username"),
             {"username": args.username.strip()},
         ).first()
         if exists:
