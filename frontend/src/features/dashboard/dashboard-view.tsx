@@ -7,7 +7,6 @@ import { Segmented } from "@/components/ui/segmented";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { StickyAction } from "@/components/layout/page-header";
 import { useOpenCatat } from "@/components/layout/app-shell";
-import { env } from "@/lib/env";
 import { formatKg, formatRupiah, formatRupiahRingkas, formatTanggal } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useMe } from "@/features/auth/hooks";
@@ -114,9 +113,6 @@ export function DashboardView() {
             </ul>
           </section>
           <PembelianTerbaru />
-          {env.mocking && (
-            <p className="-mt-2 text-sm text-ink-2 lg:hidden">Mode data contoh: angka di halaman ini bukan data usaha.</p>
-          )}
         </div>
       </div>
 
