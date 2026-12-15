@@ -74,7 +74,7 @@ Pada layanan hosting, masukkan variabel berikut melalui dashboard environment/se
 
 - `DATABASE_URL`: connection string PostgreSQL Supabase.
 - `JWT_SECRET`: secret acak minimal 32 karakter.
-- `CORS_ORIGINS`: origin FE Vercel yang sebenarnya.
+- `CORS_ORIGINS`: origin FE Render yang sebenarnya (contoh `https://capstone-asah-web.onrender.com`).
 - `AI_SERVICE_URL`: URL publik layanan AI.
 - `AI_SERVICE_TIMEOUT_SECONDS`: 90.
 
@@ -88,7 +88,7 @@ NEXT_PUBLIC_API_MOCKING=off
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-Di Vercel, `NEXT_PUBLIC_API_BASE_URL` harus berisi URL deployment FastAPI. Variabel rahasia database dan JWT hanya disimpan di environment backend.
+Di Render, `NEXT_PUBLIC_API_BASE_URL` harus berisi URL deployment FastAPI (contoh `https://capstone-asah-api.onrender.com`). Variabel rahasia database dan JWT hanya disimpan di environment backend.
 
 ## Endpoint yang sudah disediakan\n\n- Auth: `/auth/login`, `/auth/logout`, `/auth/me`\n- Master: `/pengepul`, `/pabrik` (GET/POST/PUT/DELETE)\n- Operasional: `/pembelian`, `/lot`, `/kloter-pengeringan`, `/kloter-penggilingan`\n- Produksi dan stok: `/hasil-produksi`, `/stok`, `/stok/mutasi`, `/penjualan`\n- Lainnya: `/biaya-operasional`, `/dashboard`, `/riwayat`, `/dokumen/*`, `/ai/*`\n\nSemua path di atas berada di bawah `/api/v1`.\n\n## Catatan database
 
