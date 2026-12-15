@@ -73,7 +73,7 @@ export function KloterDetailView({ jenis, id }: { jenis: Jenis; id: string }) {
                   <p className="text-sm text-ink">
                     {jenis === "pengeringan"
                       ? `${jumlahLot(k)} lot masuk pengeringan. Setelah kering, lanjutkan ke penggilingan.`
-                      : "Catat hasil beras di bawah setelah penggilingan selesai."}
+                      : "Catat hasil PK di bawah setelah penggilingan selesai."}
                   </p>
                 </div>
               </div>
@@ -171,7 +171,7 @@ function AksiKloter({ jenis, k, kembali }: { jenis: Jenis; k: KloterDetail; kemb
             <p className="mt-2 text-sm text-ink-2">
               {jenis === "pengeringan"
                 ? "Kalau gabahnya sudah masuk penggilingan, penghapusan akan ditolak."
-                : "Kalau kloter ini sudah punya catatan hasil beras, hapus hasilnya dulu."}
+                : "Kalau kloter ini sudah punya catatan hasil PK, hapus hasilnya dulu."}
             </p>
           </>
         }
@@ -185,18 +185,18 @@ function AksiKloter({ jenis, k, kembali }: { jenis: Jenis; k: KloterDetail; kemb
   );
 }
 
-/** Hasil beras dicatat per kloter penggilingan (kontrak §17); satu kloter bisa punya beberapa catatan. */
+/** Hasil PK dicatat per kloter penggilingan (kontrak §17); satu kloter bisa punya beberapa catatan. */
 function BagianHasil({ k }: { k: KloterDetail }) {
   const hasil = useHasilList();
   const [tambah, setTambah] = useState(false);
   const daftar = (hasil.data ?? [])
     .filter((x) => x.kloter_penggilingan_id === k.id)
     .sort((a, b) => a.tanggal_produksi.localeCompare(b.tanggal_produksi) || a.id - b.id);
-  const total = daftar.reduce((s, h) => s + h.berat_beras, 0);
+  const total = daftar.reduce((s, h) => s + h.berat_pk, 0);
   return (
     <section aria-labelledby="hasil" className="mt-7">
       <h2 id="hasil" className="mb-2 text-lg font-bold text-ink">
-        Hasil beras
+        Hasil PK
       </h2>
       {hasil.isPending ? (
         <Skeleton className="h-40 rounded-card" />
@@ -238,7 +238,7 @@ function RingkasHasil({ total, gabah }: { total: number; gabah: number }) {
     <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
       <dl className="grid grid-cols-2 gap-4">
         <div>
-          <dt className="text-sm text-ink-2">Beras dihasilkan</dt>
+          <dt className="text-sm text-ink-2">PK dihasilkan</dt>
           <dd className="num mt-0.5 text-2xl font-bold tracking-tight text-ink">{formatKg(total)}</dd>
         </div>
         <div>
@@ -263,7 +263,7 @@ function BarisHasil({ h, k }: { h: HasilProduksi; k: KloterDetail }) {
     <li className="px-4 py-3">
       <div className="flex items-center gap-3">
         <span className="min-w-0 flex-1">
-          <span className="num block text-base font-bold text-ink">{formatKg(h.berat_beras)}</span>
+          <span className="num block text-base font-bold text-ink">{formatKg(h.berat_pk)}</span>
           <span className="num block truncate text-sm text-ink-2">
             {formatTanggalPanjang(h.tanggal_produksi)}
             {h.catatan ? ` · ${h.catatan}` : ""}
@@ -276,18 +276,18 @@ function BarisHasil({ h, k }: { h: HasilProduksi; k: KloterDetail }) {
         </Button>
         <TombolHapus
           size="sm"
-          judul={`Hapus hasil ${formatKg(h.berat_beras)}?`}
+          judul={`Hapus hasil ${formatKg(h.berat_pk)}?`}
           dampak={
             <>
-              <p>Stok beras berkurang {formatKg(h.berat_beras)}.</p>
-              <p className="mt-2 text-sm text-ink-2">Kalau berasnya sudah terjual dan stok tidak cukup, penghapusan akan ditolak.</p>
+              <p>Stok PK berkurang {formatKg(h.berat_pk)}.</p>
+              <p className="mt-2 text-sm text-ink-2">Kalau PK-nya sudah terjual dan stok tidak cukup, penghapusan akan ditolak.</p>
             </>
           }
           jalankan={() => hapus.mutateAsync(h.id)}
-          onSelesai={() => toast("success", `Hasil ${formatKg(h.berat_beras)} dihapus. Stok beras disesuaikan.`)}
+          onSelesai={() => toast("success", `Hasil ${formatKg(h.berat_pk)} dihapus. Stok PK disesuaikan.`)}
         />
       </div>
-      <Sheet open={ubah} onClose={() => setUbah(false)} title="Ubah hasil beras">
+      <Sheet open={ubah} onClose={() => setUbah(false)} title="Ubah hasil PK">
         {ubah && <FormHasil k={k} awal={h} onSelesai={() => setUbah(false)} polos />}
       </Sheet>
     </li>
@@ -301,7 +301,7 @@ function FormHasil({ k, awal, onSelesai, polos }: { k: KloterDetail; awal?: Hasi
   const ubah = useUbahHasil();
   const simpan = awal ? ubah : create;
   const [tanggal, setTanggal] = useState(awal?.tanggal_produksi ?? (hariIni() < k.tanggal_mulai ? k.tanggal_mulai : hariIni()));
-  const [berat, setBerat] = useState(awal ? rapikanAngka(String(awal.berat_beras)) : "");
+  const [berat, setBerat] = useState(awal ? rapikanAngka(String(awal.berat_pk)) : "");
   const [catatan, setCatatan] = useState(awal?.catatan ?? "");
   const [coba, setCoba] = useState(false);
   const [errServer, setErrServer] = useState<{ tanggal?: string; berat?: string }>({});
@@ -316,7 +316,7 @@ function FormHasil({ k, awal, onSelesai, polos }: { k: KloterDetail; awal?: Hasi
         ? "Tanggal tidak boleh sebelum penggilingan dimulai"
         : null;
   const errBerat = !berat.trim()
-    ? "Isi berat beras"
+    ? "Isi berat PK"
     : !Number.isFinite(n)
       ? "Isi dengan angka, contoh 900"
       : n <= 0
@@ -332,14 +332,14 @@ function FormHasil({ k, awal, onSelesai, polos }: { k: KloterDetail; awal?: Hasi
     setCoba(true);
     setGagal(null);
     if (errTanggal || errBerat) return;
-    const body = { kloter_penggilingan_id: k.id, tanggal_produksi: tanggal, berat_beras: n, catatan: catatan.trim() };
+    const body = { kloter_penggilingan_id: k.id, tanggal_produksi: tanggal, berat_pk: n, catatan: catatan.trim() };
     const opsi = {
         onError: (err: unknown) => {
           if (err instanceof ApiError && err.status === 401) return;
           const issues = err instanceof ApiError && err.status === 422 ? readFieldIssues(err.details) : [];
           setErrServer({
             tanggal: issues.find((i) => i.field === "tanggal_produksi")?.message,
-            berat: issues.find((i) => i.field === "berat_beras")?.message,
+            berat: issues.find((i) => i.field === "berat_pk")?.message,
           });
           setGagal(issues.length ? "Ada isian yang perlu diperbaiki." : pesanError(err));
         },
@@ -350,7 +350,7 @@ function FormHasil({ k, awal, onSelesai, polos }: { k: KloterDetail; awal?: Hasi
         {
           ...opsi,
           onSuccess: () => {
-            toast("success", "Hasil diperbarui. Stok beras disesuaikan.");
+            toast("success", "Hasil diperbarui. Stok PK disesuaikan.");
             onSelesai?.();
           },
         },
@@ -359,7 +359,7 @@ function FormHasil({ k, awal, onSelesai, polos }: { k: KloterDetail; awal?: Hasi
       create.mutate(body, {
         ...opsi,
         onSuccess: (d) => {
-          toast("success", `Hasil tersimpan. Stok beras bertambah ${formatKg(d.stok_bertambah)}.`);
+          toast("success", `Hasil tersimpan. Stok PK bertambah ${formatKg(d.stok_bertambah)}.`);
           onSelesai?.();
         },
       });
@@ -370,7 +370,7 @@ function FormHasil({ k, awal, onSelesai, polos }: { k: KloterDetail; awal?: Hasi
     <form onSubmit={kirim} noValidate className={polos ? "pb-2" : "rounded-card border border-line bg-surface p-4 shadow-card sm:p-5"}>
       {!awal && (
         <p className="mb-4 text-sm text-ink-2">
-          Setelah ditimbang, catat beratnya di sini. Stok beras bertambah otomatis.
+          Setelah ditimbang, catat beratnya di sini. Stok PK bertambah otomatis.
         </p>
       )}
       {gagal && (
