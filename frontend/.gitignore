@@ -42,3 +42,11 @@ next-env.d.ts
 
 # Keep the safe local configuration template in Git
 !.env.example
+
+# file kerja Impeccable (lokal)
+.impeccable/tmp/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
