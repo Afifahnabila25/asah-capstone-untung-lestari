@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: Request, context: { params: Promise<{ report: string }> }) {
-  if (!authorizeLiveRequest().authorized) return NextResponse.json({error:{code:"AUTH_UNAVAILABLE",message:"Akses data belum tersedia."}}, {status:503,headers});
+  const authorization = await authorizeLiveRequest(request);
+  if (!authorization.authorized) return NextResponse.json({error:{code:authorization.code,message:"Akses data belum tersedia."}}, {status:authorization.status,headers});
   const { report } = await context.params;
   const query = new URL(request.url).searchParams;
   const invalid = validateReportQuery(report, query);

@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { dateLabel, formatNumber, kg, percent, rupiah } from "@/lib/format";
 import type { DashboardData, ReportRow } from "@/lib/server/dashboard-repository";
 import type { ReportName } from "@/types/reports";
+import { useDashboardSession } from "@/app/providers";
 
 type Option = {id:string;name:string};
 type Metadata = {from:string|null;to:string|null;suppliers:Option[];factories:Option[];noteTypes:string[];statuses:string[]};
@@ -56,19 +57,22 @@ function stockChart(rows:ReportRow[], opening:unknown) {
     return {balance,rows:[...result.rows,{label:month(row.period),Masuk:incoming,Keluar:outgoing,Saldo:balance}]};
   },{balance:number(opening),rows:[]}).rows;
 }
-async function getJson<T>(url:string, signal:AbortSignal):Promise<T> {
-  const response=await fetch(url,{signal,cache:"no-store"});
+async function getJson<T>(url:string, signal:AbortSignal, token:string|null, clear:()=>void):Promise<T> {
+  const response=await fetch(url,{signal,cache:"no-store",headers:token?{Authorization:`Bearer ${token}`}:{}});
+  if(response.status===401)clear();
   if(!response.ok) throw new Error("Laporan tidak dapat dimuat.");
   return response.json() as Promise<T>;
 }
 export default function LiveDashboard() {
+  const {token,clear}=useDashboardSession();
+  const sessionReady=process.env.NODE_ENV==="development" || Boolean(token);
   const queryClient=useQueryClient();
   const initialized=useRef(false);
   const [tab,setTab]=useState<ReportName>("overview");
   const [from,setFrom]=useState(""),[to,setTo]=useState("");
   const [supplier,setSupplier]=useState(""),[noteType,setNoteType]=useState(""),[factory,setFactory]=useState("");
   const [status,setStatus]=useState("");
-  const metadataQuery=useQuery({queryKey:["metadata"],queryFn:({signal})=>getJson<{data:Metadata}>("/api/metadata",signal),staleTime:60000});
+  const metadataQuery=useQuery({queryKey:["metadata"],queryFn:({signal})=>getJson<{data:Metadata}>("/api/metadata",signal,token,clear),staleTime:60000,enabled:sessionReady});
   const metadata=metadataQuery.data?.data ?? null;
   useEffect(()=>{
     if(!metadata || initialized.current)return;
@@ -87,10 +91,10 @@ export default function LiveDashboard() {
   if(tab==="inventory-sales"&&factory)params.set("factoryId",factory);
   if(tab==="production"&&status)params.set("status",status);
   const queryString=params.toString();
-  const reportQuery=useQuery({queryKey:["report",tab,queryString],queryFn:({signal})=>getJson<{data:DashboardData;meta:{generatedAt:string}}>("/api/reports/"+tab+"?"+queryString,signal),enabled:Boolean(from&&to&&from<=to)});
+  const reportQuery=useQuery({queryKey:["report",tab,queryString],queryFn:({signal})=>getJson<{data:DashboardData;meta:{generatedAt:string}}>("/api/reports/"+tab+"?"+queryString,signal,token,clear),enabled:sessionReady&&Boolean(from&&to&&from<=to)});
   const data=reportQuery.data?.data??null;
-  const loading=metadataQuery.isLoading || (Boolean(from&&to&&from<=to)&&reportQuery.isLoading);
-  const error=metadataQuery.isError?"Metadata tidak dapat dimuat. Periksa koneksi dan coba lagi.":reportQuery.isError?"Laporan tidak dapat dimuat. Coba lagi.":metadata&&!metadata.from?"Rentang data belum tersedia.":"";
+  const loading=sessionReady && (metadataQuery.isLoading || (Boolean(from&&to&&from<=to)&&reportQuery.isLoading));
+  const error=!sessionReady?"Sesi aplikasi utama belum tersedia.":metadataQuery.isError?"Metadata tidak dapat dimuat. Periksa koneksi dan coba lagi.":reportQuery.isError?"Laporan tidak dapat dimuat. Coba lagi.":metadata&&!metadata.from?"Rentang data belum tersedia.":"";
   const updated=reportQuery.data?.meta.generatedAt??"";
   function refresh(){ void queryClient.invalidateQueries({queryKey:["metadata"]}); void queryClient.invalidateQueries({queryKey:["report",tab,queryString]}); }
   useEffect(()=>{
