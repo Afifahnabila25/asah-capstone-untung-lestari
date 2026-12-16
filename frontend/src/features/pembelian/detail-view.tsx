@@ -128,7 +128,7 @@ function AksiPembelian({ p }: { p: PembelianDetail }) {
               <p>
                 {p.lots.length} lot ({formatKg(p.total_berat_gabah)}) dari nota ini ikut terhapus.
               </p>
-              <p className="mt-2 text-sm text-ink-2">Kalau gabahnya sudah masuk pengeringan, penghapusan akan ditolak.</p>
+              <p className="mt-2 text-sm text-ink-2">Jika gabah sudah masuk pengeringan, maka penghapusan akan ditolak.</p>
             </>
           }
           jalankan={() => hapus.mutateAsync()}
