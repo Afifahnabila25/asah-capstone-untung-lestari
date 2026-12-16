@@ -95,7 +95,7 @@ function StatusLayanan() {
         <>
           {ok ? <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden /> : <CircleAlert className="size-5 shrink-0 text-warn" aria-hidden />}
           <p className="min-w-0 flex-1 text-base text-ink">
-            {ok ? "Layanan rekomendasi siap." : h.isError ? pesanAi(h.error) : `Layanan rekomendasi: ${h.data?.status ?? "tidak diketahui"}.`}
+            {ok ? "Layanan rekomendasi siap." : h.isError ? pesanAi(h.error) : h.data?.status === "model_tidak_tersedia" ? "Model rekomendasi belum tersedia saat ini. Silakan coba lagi nanti." : "Layanan rekomendasi belum siap."}
           </p>
           {!ok && (
             <Button variant="secondary" size="sm" icon={<RotateCw className="size-4" aria-hidden />} onClick={() => h.refetch()}>
