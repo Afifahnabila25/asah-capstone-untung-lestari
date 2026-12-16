@@ -11,9 +11,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     cors_origins: str = "http://localhost:3000"
-    ai_service_url: str = "http://localhost:8001"
-    # FE menunggu hingga 95 detik karena layanan AI dapat mengalami cold start.
-    # Sisakan sedikit ruang untuk overhead jaringan dan pemrosesan backend.
+    model_api_url: str = "https://untung-lestari-ai.livelysea-2207ed92.indonesiacentral.azurecontainerapps.io"
+    # Timeout 90 detik berlaku untuk semua panggilan ke layanan model, termasuk cold start.
     ai_service_timeout_seconds: float = 90.0
 
     model_config = SettingsConfigDict(
