@@ -1,0 +1,23 @@
+-- Hanya untuk database PostgreSQL sementara yang kosong.
+CREATE SCHEMA app;
+CREATE SCHEMA reporting;
+CREATE TABLE app.pengepul (id integer PRIMARY KEY, nama text, status text);
+CREATE TABLE app.pabrik (id integer PRIMARY KEY, nama text);
+CREATE TABLE app.pembelian (id integer PRIMARY KEY, tanggal date, tipe_nota text, total_berat_gabah numeric, total_pembelian numeric);
+CREATE TABLE app.lots (id integer PRIMARY KEY, pembelian_id integer, pengepul_id integer, berat_awal numeric, total_harga numeric);
+CREATE TABLE app.kloter_pengeringan (id integer PRIMARY KEY, tanggal_mulai date, status text);
+CREATE TABLE app.kloter_penggilingan (id integer PRIMARY KEY, tanggal_mulai date, status text, total_berat_gabah numeric);
+CREATE TABLE app.kloter_penggilingan_lots (id integer PRIMARY KEY, kloter_penggilingan_id integer, lot_id integer, berat_digunakan numeric);
+CREATE TABLE app.hasil_produksi (id integer PRIMARY KEY, kloter_penggilingan_id integer, tanggal_produksi date, berat_pk numeric);
+CREATE TABLE app.penjualan (id integer PRIMARY KEY, tanggal date, pabrik_id integer, berat_pk numeric, total_penjualan numeric);
+CREATE TABLE app.biaya_operasional (id integer PRIMARY KEY, tanggal date, jenis_biaya text, jumlah numeric);
+CREATE TABLE app.mutasi_stok (id integer PRIMARY KEY, tanggal date, jenis_mutasi text, jumlah numeric);
+INSERT INTO app.pengepul VALUES (1,'Fiktif A','aktif'),(2,'Fiktif B','aktif');
+INSERT INTO app.pembelian VALUES (1,'2026-01-01','gabungan',100,1000);
+INSERT INTO app.lots VALUES (1,1,1,40,400),(2,1,2,60,600);
+INSERT INTO app.kloter_penggilingan VALUES (1,'2026-01-01','selesai',100),(2,'2026-01-03','selesai',50);
+INSERT INTO app.kloter_penggilingan_lots VALUES (1,1,1,40),(2,1,2,60);
+INSERT INTO app.hasil_produksi VALUES (1,1,'2026-01-02',65);
+INSERT INTO app.penjualan VALUES (1,'2026-01-03',NULL,30,600);
+INSERT INTO app.mutasi_stok VALUES (1,'2025-12-31','masuk',10),(2,'2026-01-02','masuk',65),(3,'2026-01-03','keluar',30);
+INSERT INTO app.biaya_operasional VALUES (1,'2026-01-03','angkut',20);
