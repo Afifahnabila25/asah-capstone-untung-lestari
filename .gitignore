@@ -1,48 +1,15 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Tool AI pribadi (Claude Code, skill, agent)
+.claude/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# File kerja sementara & log tool desain Impeccable
+.impeccable/tmp/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+**/.impeccable/hook.cache.json
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+# Umum
 .DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
+Thumbs.db
 .env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# Keep the safe local configuration template in Git
 !.env.example
-
-# alat bantu AI (lokal)
-/.claude/
-/.impeccable/tmp/
+node_modules/
