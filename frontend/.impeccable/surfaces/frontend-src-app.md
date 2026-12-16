@@ -1,7 +1,7 @@
 ---
 version: 1
 slug: "frontend-src-app"
-primary_target: "frontend/src/app"
+primary_target: "src/app"
 related_targets: []
 ---
 
