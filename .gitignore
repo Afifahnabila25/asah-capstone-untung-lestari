@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Keep the safe local configuration template in Git
 !.env.example
+
+# alat bantu AI (lokal)
+/.claude/
+/.impeccable/tmp/
