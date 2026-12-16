@@ -4,3 +4,4 @@ certs/
 .git/
 node_modules/
 .next/
+*.tsbuildinfo

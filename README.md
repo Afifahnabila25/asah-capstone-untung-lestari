@@ -21,3 +21,13 @@ Preview Vercel untuk M6.1 tidak memerlukan kredensial database. Endpoint metadat
 Pool PostgreSQL dibuat secara lazy per instance server, maksimum tiga koneksi dengan TLS dan validasi hostname. Jumlah koneksi total dapat meningkat ketika jumlah instance serverless bertambah, sehingga penggunaan pooler dan batas koneksi harus ditinjau sebelum live. Preview M6.1 tidak menguji koneksi database dari Vercel karena kredensial belum dikonfigurasi.
 
 Pemeriksaan lokal menggunakan `npm run lint`, `npm run typecheck`, `npm run test`, dan `npm run build`. Hasil M5 dan keterbatasan rekonsiliasi tersedia di `docs/m5-validation.md`.
+
+## Status preview M6.1
+
+Repository privat: https://github.com/vikinura/dashboard-ud-untung-lestari
+
+Preview Vercel: https://dashboard-ud-untung-lestari-9627ql5qi.vercel.app
+
+Preview dilindungi Vercel Authentication. Build berhasil dan halaman mengembalikan HTTP 200 saat dibuka melalui sesi Vercel. Endpoint metadata dan laporan mengembalikan HTTP 503 saat perlindungan preview dilewati untuk pengujian. Project tidak memiliki environment variable database.
+
+Project Vercel telah dibuat, tetapi koneksi GitHub belum selesai karena akun Vercel memerlukan GitHub Login Connection. Deployment preview dilakukan melalui CLI. Kontrak token embed, issuer, audience, kunci verifikasi, metode pengiriman, dan aturan role masih menunggu tim Full Stack.
