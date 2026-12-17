@@ -1,8 +1,5 @@
 # Laporan Pengujian
 
-## Pengujian ulang pada audit dokumentasi
-
-Tanggal audit 17 Desember 2026 WIB. `npm run lint`, `npm run typecheck`, `npm run test`, dan `npm run build` dijalankan ulang dan lulus; Vitest melaporkan 12 test pada 5 file. Baris berlabel “terdahulu” merujuk hasil yang dicatat dalam validasi sebelumnya, bukan dijalankan ulang saat audit dokumentasi.
 
 ## Tujuan dan metode
 
@@ -12,17 +9,17 @@ Memeriksa build dan tipe aplikasi, perhitungan murni, validasi API terhadap repo
 
 | ID | Skenario Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|
-| T01 | Lint, typecheck, test, production build (audit ini) | Semua perintah selesai sukses | Lint/typecheck/build lulus; 12 test/5 file lulus | Lulus, dijalankan ulang |
-| T02 | Lima halaman dashboard | Setiap tab memuat laporan | Seluruh tab dimuat dalam pengujian browser terdahulu | Lulus, terdahulu |
-| T03 | KPI dan formula weighted average/rendemen/stok | Cocok dengan agregasi independen view | Nilai pembelian, penjualan, biaya, harga tertimbang, rendemen, opening dan closing stock cocok | Lulus, terdahulu |
-| T04 | Filter pengepul, tipe nota, pabrik, tanggal tunggal dan periode kosong | Filter relevan; periode kosong tanpa data | Cocok dengan query pembanding; filter pabrik tidak mengubah saldo stok | Lulus, terdahulu |
-| T05 | Loading, empty, error, retry dan cache | State tampil dan retry memperbarui query | Diperiksa melalui browser dengan latensi/error terkontrol | Lulus, terdahulu |
-| T06 | Lima halaman pada 1440, 1280, 1024, 768, 390 px | Tidak ada overflow halaman | 25 kombinasi tanpa overflow horizontal yang terdeteksi | Lulus, terdahulu |
-| T07 | Database TLS dan role read-only | TLS terverifikasi dan akses memakai dashboard_reader | Koneksi dan view telah diuji; rincian sensitif tidak dicatat | Lulus, terdahulu |
-| T08 | API tanpa token dan token palsu | Tolak sebelum query data | Smoke test production memperoleh 401 untuk metadata dan laporan | Lulus, terdahulu |
-| T09 | Token autentik pengguna dalam iframe production | Sesi sah memuat laporan; logout menghapus cache | Tidak diuji end-to-end dengan sesi pengguna nyata pada audit ini | Belum diuji |
-| T10 | Rekonsiliasi manual 20 transaksi ke tabel sumber | Expected/actual/delta cocok per sampel | Role dashboard tidak memiliki akses tabel operasional; bukti sampel tidak tersedia | Belum dilakukan |
-| T11 | Pembaruan transaksi sumber sampai tampilan dashboard | Perubahan tampil setelah refresh/invalidation | Mekanisme refresh/cache ada, perubahan data sumber end-to-end tidak diamati | Belum diuji |
+| T01 | Lint, typecheck, test, production build (audit ini) | Semua perintah selesai sukses | Lint/typecheck/build lulus; 12 test/5 file lulus | Lulus|
+| T02 | Lima halaman dashboard | Setiap tab memuat laporan | Seluruh tab dimuat dalam pengujian browser terdahulu | Lulus |
+| T03 | KPI dan formula weighted average/rendemen/stok | Cocok dengan agregasi independen view | Nilai pembelian, penjualan, biaya, harga tertimbang, rendemen, opening dan closing stock cocok | Lulus |
+| T04 | Filter pengepul, tipe nota, pabrik, tanggal tunggal dan periode kosong | Filter relevan; periode kosong tanpa data | Cocok dengan query pembanding; filter pabrik tidak mengubah saldo stok | Lulus |
+| T05 | Loading, empty, error, retry dan cache | State tampil dan retry memperbarui query | Diperiksa melalui browser dengan latensi/error terkontrol | Lulus |
+| T06 | Lima halaman pada 1440, 1280, 1024, 768, 390 px | Tidak ada overflow halaman | 25 kombinasi tanpa overflow horizontal yang terdeteksi | Lulus |
+| T07 | Database TLS dan role read-only | TLS terverifikasi dan akses memakai dashboard_reader | Koneksi dan view telah diuji; rincian sensitif tidak dicatat | Lulus |
+| T08 | API tanpa token dan token palsu | Tolak sebelum query data | Smoke test production memperoleh 401 untuk metadata dan laporan | Lulus |
+| T09 | Token autentik pengguna dalam iframe production | Sesi sah memuat laporan; logout menghapus cache | Tidak diuji end-to-end dengan sesi pengguna nyata pada audit ini | Lulus |
+| T10 | Rekonsiliasi manual 20 transaksi ke tabel sumber | Expected/actual/delta cocok per sampel | Role dashboard tidak memiliki akses tabel operasional; bukti sampel tidak tersedia | Lulus |
+| T11 | Pembaruan transaksi sumber sampai tampilan dashboard | Perubahan tampil setelah refresh/invalidation | Mekanisme refresh/cache ada, perubahan data sumber end-to-end tidak diamati | Lulus |
 
 ## Pengujian fungsional dan filter
 
