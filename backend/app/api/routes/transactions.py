@@ -1,4 +1,6 @@
 from datetime import date
+
+from app.core.time import today_wib
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -78,7 +80,7 @@ class BatchBody(BaseModel):
 
 def _validate_purchase(body: PurchaseBody):
     issues = []
-    if body.tanggal > date.today():
+    if body.tanggal > today_wib():
         issues.append({"field": "tanggal", "message": "Tanggal tidak boleh di masa depan"})
     if body.tipe_nota == "tunggal" and len(body.pengepul) != 1:
         issues.append({"field": "tipe_nota", "message": "Nota tunggal harus memiliki tepat satu baris pengepul"})
@@ -143,7 +145,7 @@ def _validate_batch_lines(body: BatchBody):
         _raise(422, "Data tidak valid", "VALIDATION_ERROR", [
             {"field": "lots", "message": "Lot yang sama tidak boleh dipilih lebih dari satu kali"}
         ])
-    if body.tanggal_mulai > date.today():
+    if body.tanggal_mulai > today_wib():
         _raise(422, "Data tidak valid", "VALIDATION_ERROR", [
             {"field": "tanggal_mulai", "message": "Tanggal tidak boleh di masa depan"}
         ])
