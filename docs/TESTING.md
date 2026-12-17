@@ -1,5 +1,19 @@
 # Laporan Pengujian
 
+## Bukti visual dari pengguna
+
+Pengguna menyediakan lima screenshot aktual dashboard di dalam aplikasi utama. Seluruh gambar berformat PNG dengan resolusi 1920 × 1080 dan telah diperiksa secara visual saat pembaruan dokumentasi. Gambar menunjukkan KPI dan grafik terisi; ini merupakan bukti tampilan, bukan pengujian ulang API, ketepatan angka, atau seluruh alur autentikasi/logout.
+
+| Halaman | Bukti visual | Tampilan yang terlihat |
+|---|---|---|
+| Ringkasan | [Screenshot](images/overview.png) | KPI, tren transaksi, pemasok terbesar |
+| Pembelian | [Screenshot](images/procurement.png) | Filter, KPI, volume dan harga tertimbang |
+| Produksi | [Screenshot](images/production.png) | KPI, input/output, rendemen, tabel kloter |
+| Stok dan Penjualan | [Screenshot](images/inventory-sales.png) | Saldo, mutasi, penjualan per pabrik |
+| Keuangan | [Screenshot](images/financial.png) | KPI, tren transaksi, biaya operasional |
+
+Screenshot memperlihatkan bagian halaman pada posisi scroll tertentu; sebagian tabel dan judul tidak terlihat penuh. Label sumbu nilai pada grafik Ringkasan dan Keuangan tampak terpotong. Gambar tidak membuktikan seluruh konten bebas clipping atau responsivitas pada ukuran lain. Data yang terlihat merupakan gabungan historis dan sintetis; nama pemasok dan agregat transaksi juga tampak pada gambar. Tidak terlihat token, password, atau nilai konfigurasi koneksi.
+
 ## Pengujian ulang pada audit dokumentasi
 
 Tanggal audit 17 Desember 2026 WIB. `npm run lint`, `npm run typecheck`, `npm run test`, dan `npm run build` dijalankan ulang dan lulus; Vitest melaporkan 12 test pada 5 file. Baris berlabel “terdahulu” merujuk hasil yang dicatat dalam validasi sebelumnya, bukan dijalankan ulang saat audit dokumentasi.

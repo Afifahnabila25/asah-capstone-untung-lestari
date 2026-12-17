@@ -2,13 +2,57 @@
 
 Dashboard analitik untuk mendukung digitalisasi pencatatan operasional penggilingan padi UD Untung Lestari. Proyek ini dikembangkan sebagai bagian dari Capstone Project Asah 2026 oleh tim A26-CS183.
 
+### Ringkasan
+
+KPI usaha, tren pembelian dan penjualan, serta ringkasan pemasok dalam aplikasi utama.
+
+![Dashboard Ringkasan](docs/images/overview.png)
+
+<details>
+<summary>Pembelian — volume dan harga beli tertimbang</summary>
+
+Analisis pembelian dengan filter pemasok dan tipe nota.
+
+![Dashboard Pembelian](docs/images/procurement.png)
+
+</details>
+
+<details>
+<summary>Produksi — input, hasil, dan rendemen</summary>
+
+Perbandingan input dan output produksi serta rincian kloter penggilingan.
+
+![Dashboard Produksi](docs/images/production.png)
+
+</details>
+
+<details>
+<summary>Stok dan Penjualan — mutasi stok dan penjualan per pabrik</summary>
+
+Saldo persediaan PK dan analisis penjualan dengan filter pabrik.
+
+![Dashboard Stok dan Penjualan](docs/images/inventory-sales.png)
+
+</details>
+
+<details>
+<summary>Keuangan — transaksi dan biaya operasional</summary>
+
+Tren pembelian, penjualan, biaya, dan selisih transaksi yang bukan laba bersih.
+
+![Dashboard Keuangan](docs/images/financial.png)
+
+</details>
+
+Screenshot disediakan pengguna dari dashboard dalam aplikasi utama. Angka berasal dari dataset gabungan historis dan sintetis, sehingga tidak mewakili penuh kinerja aktual UMKM.
+
 ## Tujuan
 
 Menyajikan indikator pembelian, produksi, persediaan, penjualan, dan biaya dalam satu antarmuka yang dapat disematkan pada aplikasi utama.
 
 ## Preview dashboard
 
-[Buka dashboard production](https://dashboard-ud-untung-lestari.vercel.app). Data laporan memerlukan sesi aplikasi utama yang valid. Screenshot aktual belum disertakan karena sesi tersebut tidak tersedia untuk audit ini.
+[Buka dashboard production](https://dashboard-ud-untung-lestari.vercel.app). Data laporan memerlukan sesi aplikasi utama yang valid.
 
 ## Fitur utama
 
