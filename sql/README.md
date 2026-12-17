@@ -9,7 +9,7 @@ Dokumen dan SQL ini merupakan rancangan berdasarkan DATA_CONTRACT.md. Tidak ada 
 3. DBA menyiapkan schema `reporting` pada database uji dan meninjau `02_reporting_views.sql`. Jalankan hanya setelah persetujuan. Status selesai dan pemetaan masuk/keluar belum diketahui, sehingga tidak ada pemetaan literal dalam view.
 4. Jalankan `03_validate_aggregates.sql` pada lingkungan yang diizinkan. Evaluasi mismatch, orphan, hasil produksi ganda, nilai NULL, dan kategori yang belum dikenal sebelum memakai metrik. Jangan ekspor catatan atau identitas transaksi.
 5. Verifikasi tanggal dan timezone dengan fixture batas hari. Cast `::date` aman untuk kolom date. Jika kolom bertipe timestamp, adaptasi terlebih dahulu sesuai tipe dan Asia/Jakarta. Pada timestamptz gunakan `(kolom AT TIME ZONE 'Asia/Jakarta')::date`. Untuk timestamp tanpa zona, konfirmasi zona asal.
-6. Query laporan harus menjalankan agregasi setiap fakta secara independen sebelum menggabungkan seri periode, menggunakan parameter terikat. Tidak ada integrasi API live pada milestone ini.
+6. Implementasi API live berada pada `src/lib/server/`; SQL di direktori ini adalah artefak inspeksi, definisi view, dan validasi yang dipakai sebagai dokumentasi skema pelaporan.
 
 ## Grain dan sumber
 
@@ -46,7 +46,7 @@ purchase_daily dan sales_factory_daily memiliki count aditif karena setiap nota 
 | Ringkasan grafik transaksi dan top pengepul, tabel nota/volume/harga | purchase_daily dan sales_factory_daily diagregasi terpisah per periode, purchase_supplier_daily untuk ranking dan tabel. |
 | Pembelian KPI, grafik volume dan harga, ranking, tabel | purchase_daily untuk global, purchase_supplier_daily saat filter pengepul atau rincian. Filter tipe nota pada kedua sumber. |
 | Produksi KPI, tren rendemen, input/output, tabel kloter | production_batch menurut tanggal produksi yang valid. Kloter tanpa hasil dilaporkan terpisah menurut tanggal mulai. |
-| Produksi status pengeringan/penggilingan | processing_status_daily menurut tanggal mulai, filter status hanya panel ini. Panel belum ada di UI M2. |
+| Produksi status pengeringan/penggilingan | processing_status_daily menurut tanggal mulai, filter status hanya panel status produksi. |
 | Stok dan penjualan KPI, mutasi/saldo, grafik/tabel pabrik | stock_movement_daily hingga akhir periode, sales_factory_daily menurut tanggal. Filter pabrik hanya penjualan. |
 | Keuangan KPI, tren, biaya, tabel bulanan | purchase_daily, sales_factory_daily, expense_daily, diagregasi independen per bulan. |
 | Filter dan rentang | supplier_reference, factory_reference, tipe nota dari pembelian, rentang tanggal fakta yang tersedia. Status berasal dari processing_status_daily. |
@@ -63,6 +63,6 @@ Kolom provenance eksplisit tidak tercantum dalam schema draft. Tag notebook pada
 
 Respons laporan berbentuk `{data:{kpis,series,rows},meta:{from,to,mode,provenance,generatedAt,warnings,page,pageSize,totalRows}}`. Tipe rinci berada di `src/types/reports.ts`. Decimal dikirim sebagai string untuk mempertahankan presisi dan dikonversi dengan aman di lapisan tampilan. Metadata dapat membatasi paginasi pada tabel. `400` untuk parameter tidak valid, `401` untuk autentikasi, `403` untuk otorisasi, dan `500` untuk kegagalan server. Bentuk kesalahan `{error:{code,message,requestId?}}` tidak mengungkap SQL, token, kredensial, atau PII. Gunakan no-store, autentikasi dan otorisasi setiap request, parameterisasi dan timeout pada implementasi mendatang.
 
-## Temuan pada mock M2
+## Catatan fixture dan keterbatasan
 
 Mock mengagregasi lot untuk angka global alih-alih memakai header nota, memakai bulan tetap Januari–Juni, menyederhanakan produksi sebagai satu tanggal dan satu hasil, dan tidak menyediakan status proses. Selain itu input dan output mock tidak direkonsiliasi terhadap bridge. Fixture berguna untuk UI, namun bukan validasi schema atau API live. Penyelarasan adapter UI dengan kontrak ini belum dilaksanakan.

@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Ganti dengan origin deployment dashboard yang sudah disetujui.
-const dashboardOrigin = "https://DASHBOARD_ORIGIN";
+const dashboardOrigin = "https://dashboard-ud-untung-lestari.vercel.app";
 
 export function DashboardFrame() {
   const iframe = useRef<HTMLIFrameElement>(null);
