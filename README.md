@@ -107,13 +107,6 @@ File `.env`, `.env.local`, sertifikat, dan token berisi rahasia dan tidak boleh 
  
 Konfigurasi deployment di atas ditulis saat tiap bagian masih berada di repository sendiri. Setelah digabung, aplikasi tidak lagi berada di root repository, jadi sesuaikan `rootDir`, `context`, dan `working-directory` yang dipakai. Di Vercel, atur *Root Directory* tiap project ke `capstone-asah/frontend`, `capstone-asah/backend`, atau `dashboard`.
  
-## Tim
- 
-Tim A26-CS183, Capstone Project Asah 2026.
- 
-| Nama | Peran |
-| --- | --- |
-| (isi) | (isi) |
  
 ## Riwayat repository
  
