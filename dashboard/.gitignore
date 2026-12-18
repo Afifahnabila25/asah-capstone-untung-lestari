@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+.vercel/
+certs/
+*.key
+*.p12
+*.pfx
+
+# Dokumen spesifikasi internal proyek
+/AGENTS.md
+/DASHBOARD_DESIGN.md
+/DATA_CONTRACT.md
+/IMPLEMENTATION_PLAN.md
+/INTEGRATION_SECURITY.md
+/PROJECT_SPEC.md
