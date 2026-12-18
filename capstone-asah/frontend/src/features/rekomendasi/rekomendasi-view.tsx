@@ -95,7 +95,7 @@ function StatusLayanan() {
         <>
           {ok ? <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden /> : <CircleAlert className="size-5 shrink-0 text-warn" aria-hidden />}
           <p className="min-w-0 flex-1 text-base text-ink">
-            {ok ? "Layanan rekomendasi siap." : h.isError ? pesanAi(h.error) : `Layanan rekomendasi: ${h.data?.status ?? "tidak diketahui"}.`}
+            {ok ? "Layanan rekomendasi siap." : h.isError ? pesanAi(h.error) : h.data?.status === "model_tidak_tersedia" ? "Model rekomendasi belum tersedia saat ini. Silakan coba lagi nanti." : "Layanan rekomendasi belum siap."}
           </p>
           {!ok && (
             <Button variant="secondary" size="sm" icon={<RotateCw className="size-4" aria-hidden />} onClick={() => h.refetch()}>
@@ -129,7 +129,7 @@ function DaftarPengepulAi({ q }: { q: ReturnType<typeof useAiPengepul> }) {
   if (lama && !q.data) return null; // StatusLayanan sudah menampilkan pesan cold start.
   return (
     <p className="mt-3 text-sm text-ink-2">
-      Nama pengepul di bawah berasal dari data contoh model, belum dari daftar pengepul usaha Anda.
+      Nama pengepul di bawah berasal dari daftar contoh model, belum dari daftar pengepul usaha Anda.
     </p>
   );
 }
@@ -307,7 +307,7 @@ function BarisPeringkat({ r, urut }: { r: AiPeringkatBaris; urut: AiUrut }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <p className="font-semibold text-ink">{r.pengepul}</p>
-          {r.setara_terbaik && <Badge tone="brand">Setara termurah</Badge>}
+          {r.setara_terbaik && <Badge tone="brand">Hampir sama dengan yang termurah</Badge>}
         </div>
         <p className="mt-1 text-base">
           {urut === "biaya" ? biaya : <>Rendemen {rendemen}</>}
@@ -365,7 +365,7 @@ function BagianPrediksi({ daftar }: { daftar?: AiPengepul[] }) {
       <h2 id="judul-prediksi" className="text-lg font-bold text-ink">
         Prediksi rendemen
       </h2>
-      <p className="mt-0.5 text-sm text-ink-2">Perkiraan persentase beras yang dihasilkan dari gabah satu nota pembelian.</p>
+      <p className="mt-0.5 text-sm text-ink-2">Perkiraan persentase padi pecah kulit (PK) yang dihasilkan dari gabah satu nota pembelian.</p>
 
       <form onSubmit={hitung} noValidate className="mt-3 flex flex-col gap-3">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -449,7 +449,6 @@ function HasilPrediksi({ h }: { h: AiPrediksi }) {
           </Alert>
         </div>
       )}
-      <Penjelasan hasil={h} />
     </BingkaiAi>
   );
 }
@@ -457,7 +456,7 @@ function HasilPrediksi({ h }: { h: AiPrediksi }) {
 // ── Penjelasan ───────────────────────────────────────────────────────────────
 
 /** Penjelasan teks (§28). Teks cadangan dari layanan ditampilkan apa adanya. */
-function Penjelasan({ hasil }: { hasil: AiPrediksi | AiPeringkat }) {
+function Penjelasan({ hasil }: { hasil: AiPeringkat }) {
   const p = usePenjelasan();
   const [buka, setBuka] = useState(false);
   const lama = useMenungguLama(p.isPending);
@@ -487,7 +486,7 @@ function Penjelasan({ hasil }: { hasil: AiPrediksi | AiPeringkat }) {
         )
       ) : p.isError ? (
         <div className="mt-2">
-          <p className="text-base text-ink">{pesanAi(p.error)}</p>
+          <p className="text-base text-ink">Penjelasan belum bisa ditampilkan sekarang. Hasil peringkat tetap tersedia.</p>
           <Button variant="secondary" size="sm" className="mt-3" onClick={() => p.mutate(hasil)}>
             Coba lagi
           </Button>

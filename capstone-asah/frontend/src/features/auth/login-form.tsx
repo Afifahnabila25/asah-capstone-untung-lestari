@@ -10,7 +10,6 @@ import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/states";
 import { ApiError } from "@/lib/api/client";
 import { applyServerErrors, pesanError } from "@/lib/api/errors";
-import { env } from "@/lib/env";
 import { useLogin } from "./hooks";
 
 const schema = z.object({
@@ -87,11 +86,6 @@ export function LoginForm() {
       <Button type="submit" block loading={login.isPending} className="mt-1">
         {login.isPending ? "Memeriksa…" : "Masuk"}
       </Button>
-      {env.mocking && (
-        <p className="rounded-[8px] bg-warn-tint px-3 py-2.5 text-sm text-warn">
-          Mode data contoh. Masuk dengan <strong>admin</strong> / <strong>password</strong>.
-        </p>
-      )}
     </form>
   );
 }

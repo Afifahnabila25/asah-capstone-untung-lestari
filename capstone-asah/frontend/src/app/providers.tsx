@@ -1,27 +1,21 @@
 "use client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
-import { ToastProvider } from "@/components/ui/toast";
-import { env } from "@/lib/env";
-import { ApiError } from "@/lib/api/client";
-import { authAdapter } from "@/lib/auth";
 
-/** Menyalakan MSW (data contoh) sebelum halaman memanggil API. */
-function MockGate({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(!env.mocking);
-  useEffect(() => {
-    if (!env.mocking) return;
-    let alive = true;
-    // Khusus mode contoh: ?masuk_contoh=1 langsung membuat sesi contoh (untuk demo & tangkapan layar).
-    if (new URLSearchParams(window.location.search).has("masuk_contoh")) authAdapter.save("contoh_token");
-    import("@/mocks/browser")
-      .then(({ startWorker }) => startWorker())
-      .finally(() => alive && setReady(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return ready ? <>{children}</> : null;
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Suspense, useState, type ReactNode } from "react";
+import { ToastProvider } from "@/components/ui/toast";
+import { ApiError } from "@/lib/api/client";
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-dvh lg:pl-62" aria-busy="true" aria-label="Memuat">
+      <div className="h-40 bg-brand" />
+      <div className="mx-auto -mt-10 grid max-w-5xl grid-cols-2 gap-3 px-4 lg:grid-cols-4 lg:px-8">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="h-24 animate-pulse rounded-card bg-muted" />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -32,15 +26,17 @@ export function Providers({ children }: { children: ReactNode }) {
           queries: {
             staleTime: 30_000,
             refetchOnWindowFocus: false,
-            retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 1,
+            retry: (count, err) =>
+              !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 1,
           },
         },
       }),
   );
+
   return (
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <MockGate>{children}</MockGate>
+        <Suspense fallback={<RouteLoadingFallback />}>{children}</Suspense>
       </ToastProvider>
     </QueryClientProvider>
   );

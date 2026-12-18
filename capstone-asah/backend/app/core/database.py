@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 
@@ -50,6 +50,18 @@ def set_app_search_path(dbapi_connection, _connection_record):
         cursor.execute("SET search_path TO app, public")
     finally:
         cursor.close()
+
+
+
+@event.listens_for(Session, "after_begin")
+def set_app_search_path_for_transaction(_session, _transaction, connection):
+    """Set the app schema on the exact connection used by each DB transaction.
+
+    Transaction-pooling proxies can reset connection-level session settings.
+    SET LOCAL is scoped to the current transaction, so unqualified app table
+    queries reliably resolve against the app schema for each request.
+    """
+    connection.exec_driver_sql("SET LOCAL search_path TO app, public")
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

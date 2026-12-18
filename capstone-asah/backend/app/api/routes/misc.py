@@ -1,4 +1,6 @@
 from datetime import date
+
+from app.core.time import today_wib
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
@@ -48,7 +50,7 @@ def list_expenses(_:dict=Depends(get_current_user),db:Session=Depends(get_db)):
 
 @router.post("/biaya-operasional",status_code=201)
 def create_expense(body:ExpenseBody,user:dict=Depends(get_current_user),db:Session=Depends(get_db)):
-    if body.tanggal>date.today():
+    if body.tanggal>today_wib():
         _raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"tanggal","message":"Tanggal tidak boleh di masa depan"}])
     row=db.execute(text("""
       INSERT INTO biaya_operasional(tanggal,jenis_biaya,jumlah,keterangan,created_by)

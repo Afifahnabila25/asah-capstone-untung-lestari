@@ -26,7 +26,20 @@ const PESAN_SERVER = "Server sedang bermasalah. Data Anda belum tersimpan, coba 
 /** Fetch dengan base URL, query, timeout, dan header auth; error jaringan menjadi ApiError. */
 async function panggil(path: string, init: ApiInit, accept: string): Promise<Response> {
   const { body, timeoutMs = 15000, query, ...rest } = init;
-  const url = new URL(env.apiBaseUrl + path, typeof window !== "undefined" ? window.location.origin : "http://localhost");
+  const baseUrl = env.apiBaseUrl.replace(/\/+$/, "");
+  if (!baseUrl) {
+    throw new ApiError(0, "API_BASE_URL_MISSING", "Alamat backend belum dikonfigurasi. Atur NEXT_PUBLIC_API_BASE_URL pada environment frontend.", null);
+  }
+
+  let url: URL;
+  try {
+    url = new URL(`${baseUrl}${path}`);
+  } catch {
+    throw new ApiError(0, "INVALID_API_BASE_URL", "Alamat backend tidak valid. Periksa NEXT_PUBLIC_API_BASE_URL.", null);
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new ApiError(0, "INVALID_API_BASE_URL", "Alamat backend harus menggunakan HTTP atau HTTPS.", null);
+  }
   if (query) {
     for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
   }

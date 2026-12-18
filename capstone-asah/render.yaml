@@ -14,8 +14,8 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         sync: false
-      - key: AI_SERVICE_URL
-        sync: false
+      - key: MODEL_API_URL
+        value: https://untung-lestari-ai.livelysea-2207ed92.indonesiacentral.azurecontainerapps.io
       - key: AI_SERVICE_TIMEOUT_SECONDS
         value: "90"
 

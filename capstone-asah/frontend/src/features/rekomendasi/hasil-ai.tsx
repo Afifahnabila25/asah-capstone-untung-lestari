@@ -13,18 +13,14 @@ export function labelSumberHarga(s: string): string {
   return s === "input" ? "harga tawaran" : s === "tipikal" ? "harga biasanya" : s;
 }
 
-/**
- * Bingkai setiap hasil AI. Label DATA SIMULASI, basis data, dan peringatan dari layanan
- * selalu tampil dan tidak bisa disembunyikan (§30).
- */
+/** Semua hasil AI selalu menampilkan badge DATA SIMULASI, tanpa membaca data_basis untuk label. */
 export function BingkaiAi({ dasar, children }: { dasar: AiDasar; children: ReactNode }) {
-  // Peringatan dari AI diawali "DATA SIMULASI:"; label itu sudah tampil sebagai badge.
+  // Badge sudah menyampaikan status simulasi; jangan tampilkan nilai internal data_basis.
   const peringatan = dasar.peringatan?.replace(/^DATA SIMULASI:\s*/i, "");
   return (
     <div className="rounded-card border border-dashed border-sim/40 bg-sim-tint/40 p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <SimulationBadge />
-        <span className="text-sm text-ink-2">Basis data: {dasar.data_basis}</span>
       </div>
       {peringatan && <p className="mt-2 text-sm text-ink-2">{peringatan}</p>}
       <div className="mt-3">{children}</div>
