@@ -1,6 +1,6 @@
 # Asah Capstone: UD Untung Lestari
  
-Proyek capstone Asah 2026 (Dicoding) untuk UD Untung Lestari, usaha penggilingan padi skala UMKM. Repository ini menggabungkan dua bagian proyek yang awalnya dikerjakan di repository terpisah, dengan riwayat commit masing-masing tetap utuh.
+Proyek capstone Asah 2026 (Dicoding) untuk UD Untung Lestari, usaha penggilingan padi skala UMKM. Repository ini menggabungkan tiga bagian proyek yang awalnya dikerjakan di repository terpisah, dengan riwayat commit masing-masing tetap utuh.
  
 Pemilik usaha dan pekerja selama ini mencatat di buku manual. Aplikasi ini memusatkan pencatatan alur gabah sampai beras (pembelian dari pengepul, pengeringan, penggilingan, hasil produksi, stok, penjualan ke pabrik, dan biaya operasional), ditambah layanan AI yang membantu membandingkan pengepul mana yang paling hemat.
  
@@ -9,9 +9,10 @@ Pemilik usaha dan pekerja selama ini mencatat di buku manual. Aplikasi ini memus
 ```
 .
 ├── model-ai/          Layanan AI: model prediksi rendemen, peringkat pengepul, penjelasan Gen AI
-└── capstone-asah/     Aplikasi web
-    ├── frontend/      Next.js (App Router) + TypeScript + Tailwind
-    └── backend/       FastAPI + PostgreSQL (Supabase)
+├── capstone-asah/     Aplikasi web
+│   ├── frontend/      Next.js (App Router) + TypeScript + Tailwind
+│   └── backend/       FastAPI + PostgreSQL (Supabase)
+└── dashboard/         Dashboard analitik (Next.js), disematkan ke frontend lewat iframe
 ```
  
 | Bagian | Fungsi | Teknologi | Dokumentasi |
@@ -19,18 +20,24 @@ Pemilik usaha dan pekerja selama ini mencatat di buku manual. Aplikasi ini memus
 | `model-ai/` | Memperkirakan rendemen gabah per pengepul, membuat peringkat biaya per kg padi pecah kulit, dan menjelaskan hasilnya dalam bahasa sehari-hari | Python, scikit-learn, FastAPI, Gemini API, Docker | [model-ai/README.md](model-ai/README.md) |
 | `capstone-asah/backend/` | REST API aplikasi: login, master pengepul dan pabrik, pembelian dan lot, produksi, stok, penjualan, biaya, dashboard, dokumen PDF | FastAPI, SQLAlchemy, PostgreSQL (Supabase), JWT | [capstone-asah/backend/README.md](capstone-asah/backend/README.md) |
 | `capstone-asah/frontend/` | Antarmuka web yang dipakai pemilik dan pekerja, dirancang untuk dipakai dari ponsel | Next.js, React, TypeScript, Tailwind v4 | [capstone-asah/frontend/README.md](capstone-asah/frontend/README.md) |
+| `dashboard/` | Dashboard analitik: KPI, tren pembelian, produksi, stok, penjualan, dan biaya dalam lima halaman | Next.js, Recharts, PostgreSQL (role read-only), Vitest | [dashboard/README.md](dashboard/README.md) |
  
-Catatan produk dan desain ada di `capstone-asah/PRODUCT.md` dan `capstone-asah/DESIGN.md`.
+Catatan produk dan desain ada di `capstone-asah/frontend/PRODUCT.md` dan `capstone-asah/frontend/DESIGN.md`.
  
 ## Cara bagian-bagian ini terhubung
  
 ```
 Frontend (Next.js)  ->  Backend (FastAPI, /api/v1)  ->  Database (Supabase PostgreSQL)
-                               |
-                               +-->  Layanan AI (model-ai, endpoint /v1/...)
+   |      ^                    |                                  ^
+   |      |                    +-->  Layanan AI (model-ai)        |
+   |      |                                                       |
+   +--> Dashboard (iframe)  -- validasi token ke backend --       |
+              +---------- query read-only ke reporting views -----+
 ```
  
-Frontend hanya berbicara dengan backend. Backend meneruskan permintaan fitur AI (prediksi rendemen, peringkat pengepul, penjelasan) ke layanan di `model-ai/` lewat variabel `AI_SERVICE_URL`.
+Frontend berbicara dengan backend. Backend meneruskan permintaan fitur AI (prediksi rendemen, peringkat pengepul, penjelasan) ke layanan di `model-ai/` lewat variabel `AI_SERVICE_URL`.
+ 
+Dashboard disematkan di frontend sebagai iframe. Frontend mengirim token login ke dashboard, dashboard memeriksa token itu ke backend (`/api/v1/auth/me`), lalu membaca data ringkasan dari reporting views di database dengan role read-only. Detail handshake ada di [dashboard/docs/INTEGRATION.md](dashboard/docs/INTEGRATION.md).
  
 Semua angka dari layanan AI berasal dari data simulasi, bukan data asli UD Untung Lestari. Tampilan aplikasi wajib menandainya sebagai data simulasi.
  
@@ -77,27 +84,42 @@ npm install
 npm run dev                         # http://localhost:3000
 ```
  
-Secara bawaan frontend memakai data contoh (mock). Untuk memakai backend sungguhan, buat `.env.local` berisi:
+Frontend perlu tahu alamat backend. Salin `.env.example` jadi `.env.local` lalu isi sesuai petunjuk di [capstone-asah/frontend/README.md](capstone-asah/frontend/README.md). Untuk backend lokal, alamatnya `http://localhost:8000`.
  
-```
-NEXT_PUBLIC_API_MOCKING=off
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+**4. Dashboard**
+ 
+```bash
+cd dashboard
+npm ci
+copy .env.example .env.local        # isi koneksi database (role read-only) dan alamat backend
+npm run dev
 ```
  
-File `.env` dan `.env.local` berisi rahasia (password database, kunci API) dan tidak boleh di-commit.
+Dashboard butuh akses ke database pelaporan dan hanya menampilkan data kalau dibuka dari frontend yang sudah login (token dikirim lewat iframe). Variabel dan cara menjalankannya ada di [dashboard/README.md](dashboard/README.md).
+ 
+File `.env`, `.env.local`, sertifikat, dan token berisi rahasia dan tidak boleh di-commit.
  
 ## Deployment
  
 - **Layanan AI**: image Docker dibangun lewat GitHub Actions dan dijalankan di Azure Container Apps. Layanan berhenti otomatis saat tidak dipakai, jadi permintaan pertama bisa memakan waktu sampai sekitar satu menit.
-- **Backend dan frontend**: konfigurasi Render ada di `capstone-asah/render.yaml`. Backend juga punya Dockerfile sendiri.
+- **Backend dan frontend**: menurut dokumentasi dashboard, aplikasi utama dan backend berjalan di Vercel. Repository juga menyimpan `capstone-asah/render.yaml` dan `capstone-asah/backend/Dockerfile` untuk deployment lewat Render atau Docker.
+- **Dashboard**: di-host di Vercel (`dashboard-ud-untung-lestari.vercel.app`). Dashboard berjalan sebagai iframe di dalam aplikasi utama, jadi alamat keduanya harus saling terdaftar di konfigurasi origin (lihat [dashboard/docs/INTEGRATION.md](dashboard/docs/INTEGRATION.md)).
  
-Konfigurasi deployment di atas ditulis saat tiap bagian masih berada di repository sendiri. Kalau path-nya berubah setelah digabung, sesuaikan `rootDir`, `context`, dan `working-directory` yang dipakai.
+Konfigurasi deployment di atas ditulis saat tiap bagian masih berada di repository sendiri. Setelah digabung, aplikasi tidak lagi berada di root repository, jadi sesuaikan `rootDir`, `context`, dan `working-directory` yang dipakai. Di Vercel, atur *Root Directory* tiap project ke `capstone-asah/frontend`, `capstone-asah/backend`, atau `dashboard`.
  
+## Tim
+ 
+Tim A26-CS183, Capstone Project Asah 2026.
+ 
+| Nama | Peran |
+| --- | --- |
+| (isi) | (isi) |
  
 ## Riwayat repository
  
-Repository ini digabung dari dua repository dengan `git subtree`, sehingga riwayat commit tetap tersimpan dan terhubung ke pembuat aslinya:
+Repository ini digabung dari tiga repository dengan `git subtree`, sehingga riwayat commit tetap tersimpan dan terhubung ke pembuat aslinya:
  
 - `model-ai/` berasal dari https://github.com/Batozae/model-ai-untung-lestari
 - `capstone-asah/` berasal dari https://github.com/AttilaJoe/capstone_asah
+- `dashboard/` berasal dari https://github.com/vikinura/dashboard-ud-untung-lestari
  
