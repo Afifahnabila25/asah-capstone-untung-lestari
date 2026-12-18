@@ -105,7 +105,7 @@ def transaction_history(
           NULL::numeric,b.jumlah
         FROM biaya_operasional b
       ) t
-      WHERE {date_filter} AND (:jenis IS NULL OR t.jenis_transaksi=:jenis)
+      WHERE {date_filter} AND (CAST(:jenis AS text) IS NULL OR t.jenis_transaksi=CAST(:jenis AS text))
       ORDER BY t.tanggal DESC,t.referensi_id DESC
       LIMIT :limit OFFSET :offset
     """),{**params,"jenis":jenis_transaksi,"limit":limit,"offset":(page-1)*limit}).mappings().all()
