@@ -44,7 +44,7 @@ export function RekomendasiView() {
   return (
     <>
       <PageHeader title="Rekomendasi" description="Informasi pendukung, bukan keputusan otomatis" />
-      <div className="mx-auto max-w-3xl px-4 pt-4 pb-10 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 pt-4 pb-10 lg:px-8">
         <p className="text-base text-ink-2">
           Hasil di halaman ini dibuat model AI dan berlabel <strong className="text-sim">DATA SIMULASI</strong>. Gunakan sebagai bahan
           pertimbangan; keputusan beli tetap di tangan Anda. AI tidak mengubah transaksi atau stok.

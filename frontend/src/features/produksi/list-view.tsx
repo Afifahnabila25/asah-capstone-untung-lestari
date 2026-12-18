@@ -69,7 +69,6 @@ export function ProduksiListView() {
             { value: "pengeringan", label: "Pengeringan" },
             { value: "penggilingan", label: "Penggilingan" },
           ]}
-          className="lg:max-w-sm"
         />
 
         <Antrean jenis={jenis} />

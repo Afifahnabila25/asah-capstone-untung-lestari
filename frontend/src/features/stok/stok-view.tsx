@@ -20,7 +20,6 @@ export function StokView() {
     <>
       <PageHeader
         title="Stok PK"
-        narrow
         actions={
           <span className="hidden lg:block">
             <Link href="/penjualan/baru" className={buttonClasses({ size: "sm" })}>
@@ -29,7 +28,7 @@ export function StokView() {
           </span>
         }
       />
-      <div className="mx-auto max-w-2xl px-4 pt-4 pb-28 lg:px-8 lg:pb-10">
+      <div className="mx-auto max-w-5xl px-4 pt-4 pb-28 lg:px-8 lg:pb-10">
         <section aria-label="Stok tersedia" className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
           <p className="text-sm text-ink-2">PK tersedia</p>
           {stok.isPending ? (
