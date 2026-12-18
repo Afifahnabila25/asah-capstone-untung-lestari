@@ -1,4 +1,6 @@
 from datetime import date
+
+from app.core.time import today_wib
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import text
@@ -129,7 +131,7 @@ def create_production(body: ProductionBody, user: dict = Depends(get_current_use
         issues=[]
         if body.tanggal_produksi < batch["tanggal_mulai"]:
             issues.append({"field":"tanggal_produksi","message":"Tanggal tidak boleh sebelum penggilingan dimulai"})
-        if body.tanggal_produksi > date.today():
+        if body.tanggal_produksi > today_wib():
             issues.append({"field":"tanggal_produksi","message":"Tanggal tidak boleh di masa depan"})
         if body.berat_pk > _num(batch["total_berat_gabah"]):
             issues.append({"field":"berat_pk","message":"Berat PK tidak boleh melebihi berat gabah yang digiling"})
@@ -170,7 +172,7 @@ def update_production(item_id:int,body:ProductionBody, _:dict=Depends(get_curren
                    {"id":body.kloter_penggilingan_id})
         issues=[]
         if body.tanggal_produksi < batch["tanggal_mulai"]: issues.append({"field":"tanggal_produksi","message":"Tanggal tidak boleh sebelum penggilingan dimulai"})
-        if body.tanggal_produksi > date.today(): issues.append({"field":"tanggal_produksi","message":"Tanggal tidak boleh di masa depan"})
+        if body.tanggal_produksi > today_wib(): issues.append({"field":"tanggal_produksi","message":"Tanggal tidak boleh di masa depan"})
         if body.berat_pk > _num(batch["total_berat_gabah"]): issues.append({"field":"berat_pk","message":"Berat PK tidak boleh melebihi berat gabah yang digiling"})
         if issues:_raise(422,"Data tidak valid","VALIDATION_ERROR",issues)
         available=_stock(db)+_num(old["berat_pk"])
@@ -249,7 +251,7 @@ def get_sale(item_id:int, _:dict=Depends(get_current_user),db:Session=Depends(ge
 def create_sale(body:SaleBody,user:dict=Depends(get_current_user),db:Session=Depends(get_db)):
     try:
         _lock_stock(db)
-        if body.tanggal>date.today():_raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"tanggal","message":"Tanggal tidak boleh di masa depan"}])
+        if body.tanggal>today_wib():_raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"tanggal","message":"Tanggal tidak boleh di masa depan"}])
         if not _one(db,"SELECT id FROM pabrik WHERE id=:id",{"id":body.pabrik_id}):
             _raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"pabrik_id","message":"Pabrik tidak ditemukan"}])
         available=_stock(db)
@@ -280,7 +282,7 @@ def update_sale(item_id:int,body:SaleBody, _:dict=Depends(get_current_user),db:S
         _lock_stock(db)
         old=_one(db,"SELECT * FROM penjualan WHERE id=:id FOR UPDATE",{"id":item_id})
         if not old:_raise(404,"Penjualan tidak ditemukan","NOT_FOUND",None)
-        if body.tanggal>date.today():_raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"tanggal","message":"Tanggal tidak boleh di masa depan"}])
+        if body.tanggal>today_wib():_raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"tanggal","message":"Tanggal tidak boleh di masa depan"}])
         if not _one(db,"SELECT id FROM pabrik WHERE id=:id",{"id":body.pabrik_id}):
             _raise(422,"Data tidak valid","VALIDATION_ERROR",[{"field":"pabrik_id","message":"Pabrik tidak ditemukan"}])
         available=_stock(db)+_num(old["berat_pk"])
