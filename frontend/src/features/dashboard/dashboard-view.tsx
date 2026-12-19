@@ -94,7 +94,7 @@ export function DashboardView() {
                 icon={<Package className="size-5" aria-hidden />}
                 value={d?.jumlah_lot_aktif}
                 unit="lot gabah"
-                text="belum selesai digiling"
+                text="belum digiling"
               />
               <ProsesRow
                 href="/produksi"
