@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js (App Router) + TypeScript di subfolder `frontend/`. Backend FastAPI (MySQL) di base path `/api/v1` sedang dibangun tim lain; FE berjalan lebih dulu dengan mock yang diambil dari contoh JSON di `documents/API POLICIES & API CONTRACT.md` (v0.2).
+Next.js (App Router) + TypeScript di subfolder `frontend/`. Backend FastAPI (PostgreSQL) di base path `/api/v1` dibuat tim lain (folder `backend/` di repo yang sama). FE memakai backend sungguhan; data contoh (MSW) sudah dihapus. Acuan bentuk data: `documents/API POLICIES & API CONTRACT.md` (v0.2).
 
 ## Users
 
@@ -51,9 +51,9 @@ Dibuat khusus untuk satu penggilingan dengan istilah kerjanya sendiri (lot, klot
 
 ## Evidence on Hand
 
-- `documents/API POLICIES & API CONTRACT.md` (v0.2): kontrak acuan dan sumber data mock.
+- `documents/API POLICIES & API CONTRACT.md` (v0.2): kontrak acuan.
 - `documents/[Asah 2026] Project Plan - A26-CS183.md`, `documents/use_case_asah_2026_a26_cs183.md`: konteks usaha dan kriteria uji.
-- Tidak ada data transaksi riil, foto, testimoni, atau logo. Data contoh di UI harus jelas berupa data contoh/mock.
+- Tidak ada data transaksi riil, foto, testimoni, atau logo. Bila ada data contoh atau sintetis di UI (mis. daftar pengepul dari model AI), harus berlabel jelas.
 
 ## Product Principles
 
