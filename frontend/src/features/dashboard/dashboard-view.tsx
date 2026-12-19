@@ -72,9 +72,9 @@ export function DashboardView() {
           </div>
         ) : (
           <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-4", dash.isFetching && d && "opacity-70 transition-opacity")}>
-            <Stat label="Stok PK" value={d && formatKg(d.stok_pk)} sub="per hari ini" lead />
+            <Stat label="Stok Padi PK" value={d && formatKg(d.stok_pk)} sub="per hari ini" lead />
             <Stat label="Gabah dibeli" value={d && formatKg(d.total_pembelian_gabah)} />
-            <Stat label="PK dihasilkan" value={d && formatKg(d.total_hasil_pk)} />
+            <Stat label="Padi PK dihasilkan" value={d && formatKg(d.total_hasil_pk)} />
             <Stat
               label="Penjualan"
               value={d && formatRupiahRingkas(d.total_penjualan)}
@@ -94,7 +94,7 @@ export function DashboardView() {
                 icon={<Package className="size-5" aria-hidden />}
                 value={d?.jumlah_lot_aktif}
                 unit="lot gabah"
-                text="belum selesai digiling"
+                text="belum digiling"
               />
               <ProsesRow
                 href="/produksi"

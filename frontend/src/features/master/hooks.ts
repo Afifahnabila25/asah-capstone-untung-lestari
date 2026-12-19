@@ -49,7 +49,14 @@ export function useSimpanKontak(jenis: JenisKontak) {
       id
         ? api<Kontak>(URL_KONTAK[jenis].byId(id), { method: "PUT", body })
         : api<Kontak>(URL_KONTAK[jenis].list, { method: "POST", body }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [jenis] }),
+    onSuccess: async (kontak) => {
+      await qc.invalidateQueries({ queryKey: [jenis] });
+      // Kontak baru harus tersedia saat formulir transaksi langsung memilih id-nya.
+      const daftar = qc.getQueryData<Kontak[]>([jenis]);
+      if (!daftar?.some((item) => item.id === kontak.id)) {
+        qc.setQueryData<Kontak[]>([jenis], [...(daftar ?? []), kontak], { updatedAt: 0 });
+      }
+    },
   });
 }
 

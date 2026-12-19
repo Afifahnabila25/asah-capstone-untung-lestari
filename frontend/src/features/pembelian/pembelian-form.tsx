@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useFieldArray, useForm, useWatch, type Control } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2, Users } from "lucide-react";
 import { Button, dangerGhostClasses } from "@/components/ui/button";
@@ -16,6 +15,7 @@ import { ApiError } from "@/lib/api/client";
 import { applyServerErrors, pesanError } from "@/lib/api/errors";
 import { formatKg, formatRupiah, formatTanggalPanjang, hariIni, parseAngka, rapikanAngka } from "@/lib/format";
 import { usePengepulList } from "@/features/master/hooks";
+import { KontakFormSheet } from "@/features/master/kontak-form";
 import type { PembelianDetail } from "@/types/contract";
 import { useCreatePembelian, useUbahPembelian } from "./hooks";
 import { barisKosong, keRequest, pembelianSchema, type PembelianValues } from "./schema";
@@ -52,6 +52,7 @@ export function PembelianForm({ ubah }: { ubah?: PembelianDetail } = {}) {
   const tercatat = new Set((ubah?.lots ?? []).map((l) => l.pengepul_id));
   const aktif = (pengepul.data ?? []).filter((p) => p.status === "aktif" || tercatat.has(p.id));
   const [konfirmTunggal, setKonfirmTunggal] = useState(false);
+  const [barisTambahPengepul, setBarisTambahPengepul] = useState<string | null>(null);
   const [gagal, setGagal] = useState<string | null>(null);
 
   const form = useForm<PembelianValues>({
@@ -107,6 +108,7 @@ export function PembelianForm({ ubah }: { ubah?: PembelianDetail } = {}) {
     register(name, { onBlur: (e) => setValue(name, rapikanAngka(e.target.value)) });
 
   return (
+    <>
     <form onSubmit={onSubmit} noValidate className="flex min-h-dvh flex-col lg:min-h-0">
       <PageHeader
         title={ubah ? "Ubah Pembelian" : "Catat Pembelian Gabah"}
@@ -169,11 +171,7 @@ export function PembelianForm({ ubah }: { ubah?: PembelianDetail } = {}) {
         {pengepul.isSuccess && aktif.length === 0 && (
           <div className="mt-5">
             <Alert tone="warn" title="Belum ada pengepul aktif">
-              Tambahkan pengepul dulu di menu{" "}
-              <Link href="/pengepul" className="font-semibold underline">
-                Pengepul
-              </Link>
-              .
+              Gunakan tombol Tambah pengepul baru pada baris pembelian.
             </Alert>
           </div>
         )}
@@ -198,23 +196,34 @@ export function PembelianForm({ ubah }: { ubah?: PembelianDetail } = {}) {
                 <div className="grid grid-cols-2 gap-x-3 gap-y-4">
                   <Field label="Nama pengepul" error={e?.pengepul_id?.message} className="col-span-2">
                     {({ id, describedBy, invalid }) => (
-                      <Select
-                        id={id}
-                        aria-describedby={describedBy}
-                        aria-invalid={invalid}
-                        disabled={pengepul.isPending}
-                        {...register(`pengepul.${i}.pengepul_id`)}
-                      >
-                        <option value="">{pengepul.isPending ? "Memuat pengepul…" : "Pilih pengepul"}</option>
-                        {aktif.map((p) => (
-                          <option key={p.id} value={String(p.id)}>
-                            {p.nama}
-                            {p.alamat ? ` — ${p.alamat}` : ""}
-                          </option>
-                        ))}
-                      </Select>
+                      <Controller
+                        control={control}
+                        name={`pengepul.${i}.pengepul_id`}
+                        render={({ field }) => (
+                          <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} disabled={pengepul.isPending} {...field}>
+                            <option value="">{pengepul.isPending ? "Memuat pengepul…" : "Pilih pengepul"}</option>
+                            {aktif.map((p) => (
+                              <option key={p.id} value={String(p.id)}>
+                                {p.nama}
+                                {p.alamat ? ` — ${p.alamat}` : ""}
+                              </option>
+                            ))}
+                          </Select>
+                        )}
+                      />
                     )}
                   </Field>
+                  <div className="-mt-2 col-span-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<Plus className="size-4" aria-hidden />}
+                      disabled={simpan.isPending}
+                      onClick={() => setBarisTambahPengepul(f.id)}
+                    >
+                      Tambah pengepul baru
+                    </Button>
+                  </div>
                   <Field label="Berat gabah" error={e?.berat_gabah?.message} className="col-span-2 min-[400px]:col-span-1">
                     {({ id, describedBy, invalid }) => (
                       <Input
@@ -264,7 +273,7 @@ export function PembelianForm({ ubah }: { ubah?: PembelianDetail } = {}) {
             icon={<Plus className="size-5" aria-hidden />}
             onClick={() => rows.append({ ...barisKosong })}
           >
-            Tambah pengepul
+            Tambah baris pengepul
           </Button>
         )}
 
@@ -300,6 +309,18 @@ export function PembelianForm({ ubah }: { ubah?: PembelianDetail } = {}) {
         </div>
       </Sheet>
     </form>
+    <KontakFormSheet
+      jenis="pengepul"
+      open={barisTambahPengepul !== null}
+      onClose={() => setBarisTambahPengepul(null)}
+      onTersimpan={(kontak) => {
+        const indeks = rows.fields.findIndex((baris) => baris.id === barisTambahPengepul);
+        if (indeks >= 0) {
+          setValue(`pengepul.${indeks}.pengepul_id`, String(kontak.id), { shouldDirty: true, shouldValidate: true });
+        }
+      }}
+    />
+    </>
   );
 }
 

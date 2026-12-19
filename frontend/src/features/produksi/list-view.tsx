@@ -124,14 +124,14 @@ export function ProduksiListView() {
               text={
                 jenis === "pengeringan"
                   ? "Kloter pengeringan mengumpulkan gabah dari satu atau beberapa lot yang dikeringkan bersama."
-                  : "Kloter penggilingan mengambil gabah yang sudah kering. Hasil PK dicatat per kloter."
+                  : "Kloter penggilingan mengambil gabah yang sudah kering. Hasil Padi PK dicatat per kloter."
               }
             />
           </div>
         ) : (
           <div ref={awalDaftar} tabIndex={-1} className="mt-4 flex scroll-mt-20 flex-col gap-6">
             {jalanTampil.length > 0 && (
-              <Kelompok judul={jenis === "pengeringan" ? "Sedang dikeringkan" : "Menunggu hasil PK"} n={jalan.length}>
+              <Kelompok judul={jenis === "pengeringan" ? "Sedang dikeringkan" : "Menunggu hasil Padi PK"} n={jalan.length}>
                 {jalanTampil.map((k) => (
                   <KloterRow key={k.id} jenis={jenis} k={k} hasil={hasilPer.get(k.id)} />
                 ))}

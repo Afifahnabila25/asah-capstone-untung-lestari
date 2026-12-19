@@ -45,7 +45,7 @@ export function PenjualanDetailView({ id }: { id: string }) {
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">Penjualan tersimpan</p>
-                  {Number.isFinite(sisa) && <p className="num text-sm text-ink">Sisa stok PK {formatKg(sisa)}.</p>}
+                  {Number.isFinite(sisa) && <p className="num text-sm text-ink">Sisa stok Padi PK {formatKg(sisa)}.</p>}
                 </div>
               </div>
             )}
@@ -56,7 +56,7 @@ export function PenjualanDetailView({ id }: { id: string }) {
               <dl className="mt-4 divide-y divide-line border-t border-line">
                 <Baris label="Pabrik" nilai={namaPabrik(j.pabrik_id)} />
                 <Baris label="Tanggal" nilai={formatTanggalPanjang(j.tanggal)} />
-                <Baris label="Berat PK" nilai={formatKg(j.berat_pk)} />
+                <Baris label="Berat Padi PK" nilai={formatKg(j.berat_pk)} />
                 <Baris label="Harga per kg" nilai={formatRupiah(j.harga_per_kg)} />
                 {j.catatan ? <Baris label="Catatan" nilai={j.catatan} /> : null}
               </dl>
@@ -105,10 +105,10 @@ function AksiPenjualan({ j }: { j: PenjualanDetail }) {
         </Link>
         <TombolHapus
           judul={`Hapus penjualan No. ${j.id}?`}
-          dampak={<p>Stok PK bertambah lagi {formatKg(j.berat_pk)}.</p>}
+          dampak={<p>Stok Padi PK bertambah lagi {formatKg(j.berat_pk)}.</p>}
           jalankan={() => hapus.mutateAsync()}
           onSelesai={() => {
-            toast("success", `Penjualan No. ${j.id} dihapus. Stok PK dikembalikan.`);
+            toast("success", `Penjualan No. ${j.id} dihapus. Stok Padi PK dikembalikan.`);
             router.replace("/penjualan");
           }}
         />
