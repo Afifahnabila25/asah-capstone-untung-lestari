@@ -39,9 +39,10 @@ export function KontakFormSheet({
   onTersimpan?: (k: Pengepul | Pabrik) => void;
 }) {
   const L = LABEL_KONTAK[jenis];
+  const simpan = useSimpanKontak(jenis);
   return (
-    <Sheet open={open} onClose={onClose} title={awal ? `Ubah ${L.satu}` : `Tambah ${L.satu}`}>
-      {open && <IsiForm jenis={jenis} awal={awal} onClose={onClose} onTersimpan={onTersimpan} />}
+    <Sheet open={open} onClose={() => !simpan.isPending && onClose()} title={awal ? `Ubah ${L.satu}` : `Tambah ${L.satu}`}>
+      {open && <IsiForm jenis={jenis} awal={awal} simpan={simpan} onClose={onClose} onTersimpan={onTersimpan} />}
     </Sheet>
   );
 }
@@ -49,17 +50,18 @@ export function KontakFormSheet({
 function IsiForm({
   jenis,
   awal,
+  simpan,
   onClose,
   onTersimpan,
 }: {
   jenis: JenisKontak;
   awal?: Pengepul | Pabrik;
+  simpan: ReturnType<typeof useSimpanKontak>;
   onClose: () => void;
   onTersimpan?: (k: Pengepul | Pabrik) => void;
 }) {
   const L = LABEL_KONTAK[jenis];
   const toast = useToast();
-  const simpan = useSimpanKontak(jenis);
   const [gagal, setGagal] = useState<string | null>(null);
   const form = useForm<Nilai>({
     resolver: zodResolver(skema),
