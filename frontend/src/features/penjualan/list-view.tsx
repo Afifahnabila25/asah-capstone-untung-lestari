@@ -58,7 +58,7 @@ export function PenjualanListView() {
           <div className="rounded-card border border-line bg-surface">
             <EmptyState
               icon={<Truck className="size-6" aria-hidden />}
-              text="Belum ada penjualan PK yang dicatat."
+              text="Belum ada penjualan Padi PK yang dicatat."
               action={
                 <Link href="/penjualan/baru" className={buttonClasses()}>
                   <Plus className="size-5" aria-hidden /> Catat penjualan pertama

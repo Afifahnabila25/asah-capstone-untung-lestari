@@ -47,11 +47,11 @@ export function StokView() {
   return (
     <>
       <PageHeader
-        title="Stok PK"
+        title="Stok Padi PK"
         actions={
           <span className="hidden lg:block">
             <Link href="/penjualan/baru" className={buttonClasses({ size: "sm" })}>
-              <Truck className="size-4" aria-hidden /> Jual PK
+              <Truck className="size-4" aria-hidden /> Jual Padi PK
             </Link>
           </span>
         }
@@ -71,7 +71,7 @@ export function StokView() {
           />
         </div>
         <section aria-label="Stok tersedia" className="mb-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
-          <p className="text-sm text-ink-2">PK tersedia</p>
+          <p className="text-sm text-ink-2">Padi PK tersedia</p>
           {stok.isPending ? (
             <Skeleton className="mt-1 h-10 w-40" />
           ) : stok.isError ? (
@@ -96,8 +96,8 @@ export function StokView() {
           <div className="rounded-card border border-line bg-surface">
             <EmptyState
               icon={<Warehouse className="size-6" aria-hidden />}
-              title={filter === "semua" ? "Belum ada PK masuk atau keluar." : `Belum ada catatan PK ${filter}.`}
-              text={filter === "semua" ? "Stok bertambah saat hasil giling dicatat, dan berkurang saat PK dijual." : undefined}
+              title={filter === "semua" ? "Belum ada Padi PK masuk atau keluar." : `Belum ada catatan Padi PK ${filter}.`}
+              text={filter === "semua" ? "Stok bertambah saat hasil giling dicatat, dan berkurang saat Padi PK dijual." : undefined}
             />
           </div>
         ) : (
@@ -108,14 +108,14 @@ export function StokView() {
               ))}
             </ul>
             {jumlahHalaman > 1 && (
-              <NavigasiHalaman label="Halaman riwayat keluar masuk PK" halaman={halaman} jumlahHalaman={jumlahHalaman} pindah={pindahHalaman} />
+              <NavigasiHalaman label="Halaman riwayat keluar masuk Padi PK" halaman={halaman} jumlahHalaman={jumlahHalaman} pindah={pindahHalaman} />
             )}
           </div>
         )}
       </div>
       <StickyAction>
         <Link href="/penjualan/baru" className={buttonClasses({ block: true })}>
-          <Truck className="size-5" aria-hidden /> Jual PK
+          <Truck className="size-5" aria-hidden /> Jual Padi PK
         </Link>
       </StickyAction>
     </>

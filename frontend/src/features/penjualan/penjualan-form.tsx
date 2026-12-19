@@ -23,7 +23,7 @@ function pesanStok(err: unknown) {
   if (!(err instanceof ApiError) || err.code !== "INSUFFICIENT_STOCK") return null;
   const d = err.details as { requested?: number; available?: number } | null;
   if (typeof d?.requested !== "number" || typeof d?.available !== "number") return `${err.message}.`;
-  return `Stok PK tidak cukup: diminta ${formatKg(d.requested)}, tersedia ${formatKg(d.available)}.`;
+  return `Stok Padi PK tidak cukup: diminta ${formatKg(d.requested)}, tersedia ${formatKg(d.available)}.`;
 }
 
 /** Form catat penjualan; dengan `ubah` menjadi form ubah penjualan itu (PUT, kontrak §31). */
@@ -76,7 +76,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
       perbarui.mutate(keRequest(v), {
         ...opsi,
         onSuccess: () => {
-          toast("success", "Penjualan diperbarui. Stok PK disesuaikan.");
+          toast("success", "Penjualan diperbarui. Stok Padi PK disesuaikan.");
           router.replace(`/penjualan/${ubah.id}`);
         },
       });
@@ -96,7 +96,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex min-h-dvh flex-col lg:min-h-0">
       <PageHeader
-        title={ubah ? "Ubah Penjualan" : "Catat Penjualan PK"}
+        title={ubah ? "Ubah Penjualan" : "Catat Penjualan Padi PK"}
         backHref={ubah ? `/penjualan/${ubah.id}` : "/penjualan"}
         backLabel={ubah ? "Batal, kembali ke detail penjualan" : "Batal, kembali ke daftar penjualan"}
         narrow
@@ -158,7 +158,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
             )}
           </Field>
           <Field
-            label="Berat PK"
+            label="Berat Padi PK"
             className="col-span-2 min-[400px]:col-span-1"
             error={errors.berat_pk?.message}
             hint={tersedia !== undefined ? (ubah ? `Bisa dipakai: ${formatKg(tersedia)} (termasuk penjualan ini)` : `Stok: ${formatKg(tersedia)}`) : undefined}
