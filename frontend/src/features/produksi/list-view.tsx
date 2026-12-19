@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, ChevronRight, Factory, Plus, Wind } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
+import { NavigasiHalaman, UkuranHalaman } from "@/components/ui/pagination";
 import { Segmented } from "@/components/ui/segmented";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { PageHeader, StickyAction } from "@/components/layout/page-header";
@@ -19,6 +20,9 @@ export function ProduksiListView() {
   const params = useSearchParams();
   const raw = params.get("tahap");
   const jenis: Jenis = isJenis(raw) ? raw : "pengeringan";
+  const [ukuranHalaman, setUkuranHalaman] = useState(10);
+  const [halamanDipilih, setHalaman] = useState(1);
+  const awalDaftar = useRef<HTMLDivElement>(null);
 
   const kering = useKloterList("pengeringan");
   const giling = useKloterList("penggilingan");
@@ -26,6 +30,8 @@ export function ProduksiListView() {
   const hasil = useHasilList();
 
   function setJenis(j: Jenis) {
+    if (j === jenis) return;
+    setHalaman(1);
     const p = new URLSearchParams(params);
     if (j === "pengeringan") p.delete("tahap");
     else p.set("tahap", j);
@@ -43,9 +49,23 @@ export function ProduksiListView() {
   const list = q.data ?? [];
   const jalan = list.filter((k) => berlangsung(k.status));
   const lain = list.filter((k) => !berlangsung(k.status));
+  const jumlahHalaman = Math.max(1, Math.ceil(list.length / ukuranHalaman));
+  const halaman = Math.min(halamanDipilih, jumlahHalaman);
+  const mulai = (halaman - 1) * ukuranHalaman;
+  const akhir = mulai + ukuranHalaman;
+  const jalanTampil = jalan.slice(mulai, akhir);
+  // Kloter yang sedang berjalan mengisi daftar sebelum kloter yang selesai.
+  const lainTampil = lain.slice(Math.max(0, mulai - jalan.length), Math.max(0, akhir - jalan.length));
   // Hasil PK hanya milik kloter penggilingan (§17); id kloter pengeringan bisa sama angkanya.
   const hasilPer = new Map(jenis === "penggilingan" ? (hasil.data ?? []).map((h) => [h.kloter_penggilingan_id, h]) : []);
   const baru = jenis === "pengeringan" ? "/produksi/pengeringan/baru" : "/produksi/penggilingan/baru";
+
+  function pindahHalaman(tujuan: number) {
+    if (tujuan === halaman) return;
+    setHalaman(tujuan);
+    awalDaftar.current?.focus({ preventScroll: true });
+    awalDaftar.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
 
   return (
     <>
@@ -61,18 +81,27 @@ export function ProduksiListView() {
         }
       />
       <div className="mx-auto max-w-5xl px-4 pt-4 pb-28 lg:px-8 lg:pb-10">
-        <Segmented
-          label="Tahap produksi"
-          value={jenis}
-          onChange={setJenis}
-          options={[
-            { value: "pengeringan", label: "Pengeringan" },
-            { value: "penggilingan", label: "Penggilingan" },
-          ]}
-          className="lg:max-w-sm"
-        />
+        <div className="rounded-card bg-brand">
+          <Segmented
+            label="Tahap produksi"
+            tone="onBrand"
+            value={jenis}
+            onChange={setJenis}
+            options={[
+              { value: "pengeringan", label: "Pengeringan" },
+              { value: "penggilingan", label: "Penggilingan" },
+            ]}
+          />
+        </div>
 
         <Antrean jenis={jenis} />
+
+        <div className="mt-4 sm:flex sm:justify-end">
+          <UkuranHalaman value={ukuranHalaman} onChange={(ukuran) => {
+            setUkuranHalaman(ukuran);
+            setHalaman(1);
+          }} />
+        </div>
 
         {q.isPending ? (
           <div className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
@@ -100,20 +129,28 @@ export function ProduksiListView() {
             />
           </div>
         ) : (
-          <div className="mt-6 flex flex-col gap-6">
-            {jalan.length > 0 && (
+          <div ref={awalDaftar} tabIndex={-1} className="mt-4 flex scroll-mt-20 flex-col gap-6">
+            {jalanTampil.length > 0 && (
               <Kelompok judul={jenis === "pengeringan" ? "Sedang dikeringkan" : "Menunggu hasil PK"} n={jalan.length}>
-                {jalan.map((k) => (
+                {jalanTampil.map((k) => (
                   <KloterRow key={k.id} jenis={jenis} k={k} hasil={hasilPer.get(k.id)} />
                 ))}
               </Kelompok>
             )}
-            {lain.length > 0 && (
+            {lainTampil.length > 0 && (
               <Kelompok judul="Selesai" n={lain.length}>
-                {lain.map((k) => (
+                {lainTampil.map((k) => (
                   <KloterRow key={k.id} jenis={jenis} k={k} hasil={hasilPer.get(k.id)} />
                 ))}
               </Kelompok>
+            )}
+            {jumlahHalaman > 1 && (
+              <NavigasiHalaman
+                label={`Halaman daftar kloter ${jenis}`}
+                halaman={halaman}
+                jumlahHalaman={jumlahHalaman}
+                pindah={pindahHalaman}
+              />
             )}
           </div>
         )}

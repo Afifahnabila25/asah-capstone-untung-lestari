@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useFieldArray, useForm, useWatch, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2, Users } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, dangerGhostClasses } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
@@ -189,7 +189,7 @@ export function PembelianForm({ ubah }: { ubah?: PembelianDetail } = {}) {
                     <button
                       type="button"
                       onClick={() => rows.remove(i)}
-                      className="-mr-2 flex h-10 items-center gap-1.5 rounded-control px-2.5 text-sm font-semibold text-ink-2 hover:bg-bg hover:text-ink"
+                      className={`-mr-2 flex h-10 items-center gap-1.5 rounded-control px-2.5 text-sm font-semibold ${dangerGhostClasses}`}
                     >
                       <Trash2 className="size-4" aria-hidden /> Hapus baris
                     </button>

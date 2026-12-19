@@ -1,6 +1,14 @@
 "use client";
 import { useState } from "react";
-import { ChevronDown, CircleAlert, CircleCheck, Lightbulb, Loader2, MessageSquareText, RotateCw } from "lucide-react";
+import {
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  Lightbulb,
+  Loader2,
+  MessageSquareText,
+  RotateCw,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -11,7 +19,13 @@ import { ApiError } from "@/lib/api/client";
 import { readFieldIssues } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatRupiah, parseAngka, rapikanAngka } from "@/lib/format";
-import type { AiPengepul, AiPeringkat, AiPeringkatBaris, AiPrediksi, AiUrut } from "@/types/contract";
+import type {
+  AiPengepul,
+  AiPeringkat,
+  AiPeringkatBaris,
+  AiPrediksi,
+  AiUrut,
+} from "@/types/contract";
 import { BingkaiAi, formatRendemen, labelSumberHarga } from "./hasil-ai";
 import {
   pesanAi,
@@ -30,7 +44,8 @@ const HARGA_MAKS = 15_000;
 function cekHarga(raw: string): string | undefined {
   const n = parseAngka(raw);
   if (!Number.isFinite(n)) return "Isi harga dengan angka, mis. 7.300";
-  if (n <= HARGA_MIN || n >= HARGA_MAKS) return "Harga harus antara Rp3.000 dan Rp15.000 per kg";
+  if (n <= HARGA_MIN || n >= HARGA_MAKS)
+    return "Harga harus antara Rp3.000 dan Rp15.000 per kg";
 }
 
 /** Pesan 422 dari BE untuk satu field (mis. "harga_beli_kg" atau "penawaran.0.harga_beli_kg"). */
@@ -43,11 +58,16 @@ export function RekomendasiView() {
   const pengepul = useAiPengepul();
   return (
     <>
-      <PageHeader title="Rekomendasi" description="Informasi pendukung, bukan keputusan otomatis" />
-      <div className="mx-auto max-w-3xl px-4 pt-4 pb-10 lg:px-8">
+      <PageHeader
+        title="Rekomendasi"
+        description="Informasi pendukung, bukan keputusan otomatis"
+      />
+      <div className="mx-auto max-w-5xl px-4 pt-4 pb-10 lg:px-8">
         <p className="text-base text-ink-2">
-          Hasil di halaman ini dibuat model AI dan berlabel <strong className="text-sim">DATA SIMULASI</strong>. Gunakan sebagai bahan
-          pertimbangan; keputusan beli tetap di tangan Anda. AI tidak mengubah transaksi atau stok.
+          Hasil di halaman ini dibuat model AI dan berlabel{" "}
+          <strong className="text-sim">DATA SIMULASI</strong>. Gunakan sebagai
+          bahan pertimbangan; keputusan beli tetap di tangan Anda. AI tidak
+          mengubah transaksi atau stok.
         </p>
         <StatusLayanan />
         <DaftarPengepulAi q={pengepul} />
@@ -61,13 +81,26 @@ export function RekomendasiView() {
 /** Pesan saat layanan AI sedang cold start (bisa 30–45 detik). */
 function SedangDinyalakan({ className }: { className?: string }) {
   return (
-    <div role="status" aria-live="polite" className={cn("flex items-start gap-3 rounded-card border border-line bg-surface p-4", className)}>
-      <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-brand motion-reduce:animate-none" aria-hidden />
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "flex items-start gap-3 rounded-card border border-line bg-surface p-4",
+        className,
+      )}
+    >
+      <Loader2
+        className="mt-0.5 size-5 shrink-0 animate-spin text-brand motion-reduce:animate-none"
+        aria-hidden
+      />
       <div className="min-w-0">
-        <p className="font-semibold text-ink">Layanan rekomendasi sedang dinyalakan</p>
+        <p className="font-semibold text-ink">
+          Layanan rekomendasi sedang dinyalakan
+        </p>
         <p className="mt-0.5 text-sm text-ink-2">
-          Setelah lama tidak dipakai, layanan perlu waktu untuk hidup lagi, biasanya kurang dari 1 menit. Tidak perlu menekan ulang.
-          Pencatatan tetap bisa dipakai di menu lain.
+          Setelah lama tidak dipakai, layanan perlu waktu untuk hidup lagi,
+          biasanya kurang dari 1 menit. Tidak perlu menekan ulang. Pencatatan
+          tetap bisa dipakai di menu lain.
         </p>
       </div>
     </div>
@@ -84,21 +117,44 @@ function StatusLayanan() {
       role="status"
       className={cn(
         "mt-5 flex items-center gap-3 rounded-card border p-4",
-        h.isPending ? "border-line bg-surface" : ok ? "border-brand/25 bg-brand-tint" : "border-warn/25 bg-warn-tint",
+        h.isPending
+          ? "border-line bg-surface"
+          : ok
+            ? "border-brand/25 bg-brand-tint"
+            : "border-warn/25 bg-warn-tint",
       )}
     >
       {h.isPending ? (
         <p className="flex items-center gap-2 text-base text-ink-2">
-          <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> Memeriksa layanan rekomendasi…
+          <Loader2
+            className="size-5 animate-spin motion-reduce:animate-none"
+            aria-hidden
+          />{" "}
+          Memeriksa layanan rekomendasi…
         </p>
       ) : (
         <>
-          {ok ? <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden /> : <CircleAlert className="size-5 shrink-0 text-warn" aria-hidden />}
+          {ok ? (
+            <CircleCheck className="size-5 shrink-0 text-brand" aria-hidden />
+          ) : (
+            <CircleAlert className="size-5 shrink-0 text-warn" aria-hidden />
+          )}
           <p className="min-w-0 flex-1 text-base text-ink">
-            {ok ? "Layanan rekomendasi siap." : h.isError ? pesanAi(h.error) : h.data?.status === "model_tidak_tersedia" ? "Model rekomendasi belum tersedia saat ini. Silakan coba lagi nanti." : "Layanan rekomendasi belum siap."}
+            {ok
+              ? "Layanan rekomendasi siap."
+              : h.isError
+                ? pesanAi(h.error)
+                : h.data?.status === "model_tidak_tersedia"
+                  ? "Model rekomendasi belum tersedia saat ini. Silakan coba lagi nanti."
+                  : "Layanan rekomendasi belum siap."}
           </p>
           {!ok && (
-            <Button variant="secondary" size="sm" icon={<RotateCw className="size-4" aria-hidden />} onClick={() => h.refetch()}>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<RotateCw className="size-4" aria-hidden />}
+              onClick={() => h.refetch()}
+            >
               Cek lagi
             </Button>
           )}
@@ -117,7 +173,12 @@ function DaftarPengepulAi({ q }: { q: ReturnType<typeof useAiPengepul> }) {
         <Alert
           title="Daftar pengepul model belum bisa diambil"
           action={
-            <Button variant="secondary" size="sm" icon={<RotateCw className="size-4" aria-hidden />} onClick={() => q.refetch()}>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<RotateCw className="size-4" aria-hidden />}
+              onClick={() => q.refetch()}
+            >
               Coba lagi
             </Button>
           }
@@ -129,7 +190,8 @@ function DaftarPengepulAi({ q }: { q: ReturnType<typeof useAiPengepul> }) {
   if (lama && !q.data) return null; // StatusLayanan sudah menampilkan pesan cold start.
   return (
     <p className="mt-3 text-sm text-ink-2">
-      Nama pengepul di bawah berasal dari daftar contoh model, belum dari daftar pengepul usaha Anda.
+      Nama pengepul di bawah berasal dari daftar contoh model, belum dari daftar
+      pengepul usaha Anda.
     </p>
   );
 }
@@ -163,14 +225,19 @@ function BagianPeringkat({ daftar }: { daftar?: AiPengepul[] }) {
       setTawarBuka(true);
       return;
     }
-    const penawaran = isi.map(([pengepul, v]) => ({ pengepul, harga_beli_kg: parseAngka(v) }));
+    const penawaran = isi.map(([pengepul, v]) => ({
+      pengepul,
+      harga_beli_kg: parseAngka(v),
+    }));
     setTerkirim(penawaran.map((p) => p.pengepul));
     m.mutate({ urut, ...(penawaran.length ? { penawaran } : {}) });
   }
 
   const salahServer = (nama: string) => {
     const i = terkirim.indexOf(nama);
-    return i < 0 ? undefined : pesanField(m.error, `penawaran.${i}.harga_beli_kg`);
+    return i < 0
+      ? undefined
+      : pesanField(m.error, `penawaran.${i}.harga_beli_kg`);
   };
   const jumlahTawar = Object.values(tawar).filter((v) => v.trim()).length;
 
@@ -180,11 +247,21 @@ function BagianPeringkat({ daftar }: { daftar?: AiPengepul[] }) {
         Peringkat pengepul
       </h2>
       <p className="mt-0.5 text-sm text-ink-2">
-        Membandingkan pengepul dari biaya untuk mendapat 1 kg padi pecah kulit (PK), yaitu harga gabah dibagi perkiraan rendemen.
+        Membandingkan pengepul dari biaya untuk mendapat 1 kg padi pecah kulit
+        (PK), yaitu harga gabah dibagi perkiraan rendemen.
       </p>
 
       <div className="mt-3 flex flex-col gap-3">
-        <Segmented label="Urutkan peringkat" value={urut} onChange={setUrut} options={OPSI_URUT} />
+        <Segmented
+          label="Urutkan peringkat"
+          value={urut}
+          onChange={(pilihan) => {
+            if (pilihan === urut) return;
+            setUrut(pilihan);
+            m.reset();
+          }}
+          options={OPSI_URUT}
+        />
 
         <div className="rounded-card border border-line bg-surface">
           <button
@@ -194,12 +271,22 @@ function BagianPeringkat({ daftar }: { daftar?: AiPengepul[] }) {
             className="flex min-h-12 w-full items-center gap-3 px-4 text-left"
           >
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-ink">Pakai harga tawaran hari ini</span>
+              <span className="block font-semibold text-ink">
+                Pakai harga tawaran hari ini
+              </span>
               <span className="block text-sm text-ink-2">
-                {jumlahTawar ? `${jumlahTawar} pengepul memakai harga tawaran` : "Boleh dilewati: kosong berarti memakai harga biasanya"}
+                {jumlahTawar
+                  ? `${jumlahTawar} pengepul memakai harga tawaran`
+                  : "Boleh dilewati: kosong berarti memakai harga biasanya"}
               </span>
             </span>
-            <ChevronDown className={cn("size-5 shrink-0 text-ink-2 transition-transform", tawarBuka && "rotate-180")} aria-hidden />
+            <ChevronDown
+              className={cn(
+                "size-5 shrink-0 text-ink-2 transition-transform",
+                tawarBuka && "rotate-180",
+              )}
+              aria-hidden
+            />
           </button>
           {tawarBuka && (
             <div className="border-t border-line px-4 pt-3 pb-4">
@@ -226,8 +313,18 @@ function BagianPeringkat({ daftar }: { daftar?: AiPengepul[] }) {
                           aria-describedby={describedBy}
                           aria-invalid={invalid}
                           value={tawar[p.pengepul] ?? ""}
-                          onChange={(e) => setTawar((t) => ({ ...t, [p.pengepul]: e.target.value }))}
-                          onBlur={(e) => setTawar((t) => ({ ...t, [p.pengepul]: rapikanAngka(e.target.value) }))}
+                          onChange={(e) =>
+                            setTawar((t) => ({
+                              ...t,
+                              [p.pengepul]: e.target.value,
+                            }))
+                          }
+                          onBlur={(e) =>
+                            setTawar((t) => ({
+                              ...t,
+                              [p.pengepul]: rapikanAngka(e.target.value),
+                            }))
+                          }
                         />
                       )}
                     </Field>
@@ -235,7 +332,12 @@ function BagianPeringkat({ daftar }: { daftar?: AiPengepul[] }) {
                 </div>
               )}
               {jumlahTawar > 0 && (
-                <Button variant="ghost" size="sm" className="mt-3" onClick={() => (setTawar({}), setSalah({}))}>
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => (setTawar({}), setSalah({}))}
+                >
                   Kosongkan semua harga tawaran
                 </Button>
               )}
@@ -244,9 +346,16 @@ function BagianPeringkat({ daftar }: { daftar?: AiPengepul[] }) {
         </div>
 
         {lama && <SedangDinyalakan />}
-        {m.isError && !(m.error instanceof ApiError && m.error.status === 422 && terkirim.some(salahServer)) && (
-          <Alert title="Peringkat belum bisa dibuat">{pesanAi(m.error)}</Alert>
-        )}
+        {m.isError &&
+          !(
+            m.error instanceof ApiError &&
+            m.error.status === 422 &&
+            terkirim.some(salahServer)
+          ) && (
+            <Alert title="Peringkat belum bisa dibuat">
+              {pesanAi(m.error)}
+            </Alert>
+          )}
         {m.data && <HasilPeringkat key={m.submittedAt} h={m.data} />}
 
         <Button
@@ -256,7 +365,11 @@ function BagianPeringkat({ daftar }: { daftar?: AiPengepul[] }) {
           icon={<Lightbulb className="size-5" aria-hidden />}
           onClick={minta}
         >
-          {m.isPending ? "Menyusun peringkat…" : m.data ? "Susun ulang peringkat" : "Susun peringkat"}
+          {m.isPending
+            ? "Menyusun peringkat…"
+            : m.data
+              ? "Susun ulang peringkat"
+              : "Susun peringkat"}
         </Button>
       </div>
     </section>
@@ -268,7 +381,12 @@ function HasilPeringkat({ h }: { h: AiPeringkat }) {
     <BingkaiAi dasar={h}>
       <div className="flex flex-col gap-3">
         {h.catatan && (
-          <Alert tone="warn" title={h.selisih_bermakna ? "Catatan" : "Selisih biaya belum bermakna"}>
+          <Alert
+            tone="warn"
+            title={
+              h.selisih_bermakna ? "Catatan" : "Selisih biaya belum bermakna"
+            }
+          >
             {h.catatan}
           </Alert>
         )}
@@ -278,7 +396,9 @@ function HasilPeringkat({ h }: { h: AiPeringkat }) {
           </Alert>
         ))}
         {h.ranking.length === 0 ? (
-          <p className="text-base text-ink-2">Belum ada pengepul yang bisa diperingkat.</p>
+          <p className="text-base text-ink-2">
+            Belum ada pengepul yang bisa diperingkat.
+          </p>
         ) : (
           <ol className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {h.ranking.map((r) => (
@@ -286,7 +406,11 @@ function HasilPeringkat({ h }: { h: AiPeringkat }) {
             ))}
           </ol>
         )}
-        {h.biaya_belum_termasuk && <p className="text-sm text-ink-2">Biaya belum termasuk {h.biaya_belum_termasuk}.</p>}
+        {h.biaya_belum_termasuk && (
+          <p className="text-sm text-ink-2">
+            Biaya belum termasuk {h.biaya_belum_termasuk}.
+          </p>
+        )}
       </div>
       <Penjelasan hasil={h} />
     </BingkaiAi>
@@ -300,21 +424,30 @@ function BarisPeringkat({ r, urut }: { r: AiPeringkatBaris; urut: AiUrut }) {
       <span className="font-normal text-ink-2">/kg PK</span>
     </span>
   );
-  const rendemen = <span className="num font-bold text-ink">{formatRendemen(r.prediksi_rendemen)}</span>;
+  const rendemen = (
+    <span className="num font-bold text-ink">
+      {formatRendemen(r.prediksi_rendemen)}
+    </span>
+  );
   return (
     <li className="flex gap-3 px-4 py-3">
-      <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-bg text-sm font-bold text-ink">{r.rank}</span>
+      <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-bg text-sm font-bold text-ink">
+        {r.rank}
+      </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <p className="font-semibold text-ink">{r.pengepul}</p>
-          {r.setara_terbaik && <Badge tone="brand">Hampir sama dengan yang termurah</Badge>}
+          {r.setara_terbaik && (
+            <Badge tone="brand">Hampir sama dengan yang termurah</Badge>
+          )}
         </div>
         <p className="mt-1 text-base">
           {urut === "biaya" ? biaya : <>Rendemen {rendemen}</>}
           <span className="ml-2 text-sm text-ink-2">
             {urut === "biaya" ? (
               <>
-                kisaran {formatRupiah(r.rentang_biaya[0])}–{formatRupiah(r.rentang_biaya[1])}
+                kisaran {formatRupiah(r.rentang_biaya[0])}–
+                {formatRupiah(r.rentang_biaya[1])}
               </>
             ) : (
               biaya
@@ -322,8 +455,11 @@ function BarisPeringkat({ r, urut }: { r: AiPeringkatBaris; urut: AiUrut }) {
           </span>
         </p>
         <p className="mt-0.5 text-sm text-ink-2">
-          {urut === "biaya" && <>Rendemen {formatRendemen(r.prediksi_rendemen)} · </>}
-          Harga <span className="num">{formatRupiah(r.harga_beli_kg)}</span>/kg ({labelSumberHarga(r.sumber_harga)})
+          {urut === "biaya" && (
+            <>Rendemen {formatRendemen(r.prediksi_rendemen)} · </>
+          )}
+          Harga <span className="num">{formatRupiah(r.harga_beli_kg)}</span>/kg
+          ({labelSumberHarga(r.sumber_harga)})
         </p>
       </div>
     </li>
@@ -340,7 +476,9 @@ function BagianPrediksi({ daftar }: { daftar?: AiPengepul[] }) {
   const [salah, setSalah] = useState<{ pengepul?: string; harga?: string }>({});
 
   function pilih(n: string) {
+    if (n === nama) return;
     setNama(n);
+    m.reset();
     setSalah((s) => ({ ...s, pengepul: undefined }));
     // Isi harga biasanya pengepul itu bila harga belum diketik sendiri.
     const p = daftar?.find((x) => x.pengepul === n);
@@ -349,7 +487,10 @@ function BagianPrediksi({ daftar }: { daftar?: AiPengepul[] }) {
 
   function hitung(e: React.FormEvent) {
     e.preventDefault();
-    const err = { pengepul: nama ? undefined : "Pilih pengepul", harga: cekHarga(harga) };
+    const err = {
+      pengepul: nama ? undefined : "Pilih pengepul",
+      harga: cekHarga(harga),
+    };
     setSalah(err);
     if (err.pengepul || err.harga) return;
     m.mutate({ pengepul: nama, harga_beli_kg: parseAngka(harga) });
@@ -357,7 +498,9 @@ function BagianPrediksi({ daftar }: { daftar?: AiPengepul[] }) {
 
   const errPengepul = salah.pengepul ?? pesanField(m.error, "pengepul");
   const errHarga = salah.harga ?? pesanField(m.error, "harga_beli_kg");
-  const terpasang = Boolean(pesanField(m.error, "pengepul") || pesanField(m.error, "harga_beli_kg"));
+  const terpasang = Boolean(
+    pesanField(m.error, "pengepul") || pesanField(m.error, "harga_beli_kg"),
+  );
   const tipikal = daftar?.find((x) => x.pengepul === nama)?.harga_tipikal;
 
   return (
@@ -365,14 +508,23 @@ function BagianPrediksi({ daftar }: { daftar?: AiPengepul[] }) {
       <h2 id="judul-prediksi" className="text-lg font-bold text-ink">
         Prediksi rendemen
       </h2>
-      <p className="mt-0.5 text-sm text-ink-2">Perkiraan persentase padi pecah kulit (PK) yang dihasilkan dari gabah satu nota pembelian.</p>
+      <p className="mt-0.5 text-sm text-ink-2">
+        Perkiraan persentase padi pecah kulit (PK) yang dihasilkan dari gabah
+        satu nota pembelian.
+      </p>
 
       <form onSubmit={hitung} noValidate className="mt-3 flex flex-col gap-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Pengepul" error={errPengepul}>
             {({ id, describedBy, invalid }) =>
               daftar ? (
-                <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} value={nama} onChange={(e) => pilih(e.target.value)}>
+                <Select
+                  id={id}
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid}
+                  value={nama}
+                  onChange={(e) => pilih(e.target.value)}
+                >
                   <option value="">Pilih pengepul</option>
                   {daftar.map((p) => (
                     <option key={p.pengepul} value={p.pengepul}>
@@ -409,7 +561,9 @@ function BagianPrediksi({ daftar }: { daftar?: AiPengepul[] }) {
         </div>
 
         {lama && <SedangDinyalakan />}
-        {m.isError && !terpasang && <Alert title="Prediksi belum bisa dibuat">{pesanAi(m.error)}</Alert>}
+        {m.isError && !terpasang && (
+          <Alert title="Prediksi belum bisa dibuat">{pesanAi(m.error)}</Alert>
+        )}
         {m.data && <HasilPrediksi key={m.submittedAt} h={m.data} />}
 
         <Button
@@ -419,7 +573,11 @@ function BagianPrediksi({ daftar }: { daftar?: AiPengepul[] }) {
           loading={m.isPending}
           icon={<Lightbulb className="size-5" aria-hidden />}
         >
-          {m.isPending ? "Menghitung prediksi…" : m.data ? "Hitung ulang" : "Hitung prediksi"}
+          {m.isPending
+            ? "Menghitung prediksi…"
+            : m.data
+              ? "Hitung ulang"
+              : "Hitung prediksi"}
         </Button>
       </form>
     </section>
@@ -431,9 +589,12 @@ function HasilPrediksi({ h }: { h: AiPrediksi }) {
     <BingkaiAi dasar={h}>
       <div className="rounded-card border border-line bg-surface p-4">
         <p className="text-sm text-ink-2">
-          Perkiraan rendemen gabah {h.pengepul} pada harga <span className="num">{formatRupiah(h.harga_beli_kg)}</span>/kg
+          Perkiraan rendemen gabah {h.pengepul} pada harga{" "}
+          <span className="num">{formatRupiah(h.harga_beli_kg)}</span>/kg
         </p>
-        <p className="num mt-1 text-3xl font-extrabold tracking-tight text-ink">{formatRendemen(h.prediksi_rendemen)}</p>
+        <p className="num mt-1 text-3xl font-extrabold tracking-tight text-ink">
+          {formatRendemen(h.prediksi_rendemen)}
+        </p>
         <p className="mt-1 text-sm text-ink-2">
           Kemungkinan besar antara{" "}
           <span className="num font-semibold text-ink">
@@ -476,7 +637,10 @@ function Penjelasan({ hasil }: { hasil: AiPeringkat }) {
       </Button>
     );
   return (
-    <div className="mt-3 rounded-card border border-line bg-surface p-4" aria-live="polite">
+    <div
+      className="mt-3 rounded-card border border-line bg-surface p-4"
+      aria-live="polite"
+    >
       <p className="text-sm font-semibold text-ink-2">Penjelasan</p>
       {p.isPending ? (
         lama ? (
@@ -486,13 +650,23 @@ function Penjelasan({ hasil }: { hasil: AiPeringkat }) {
         )
       ) : p.isError ? (
         <div className="mt-2">
-          <p className="text-base text-ink">Penjelasan belum bisa ditampilkan sekarang. Hasil peringkat tetap tersedia.</p>
-          <Button variant="secondary" size="sm" className="mt-3" onClick={() => p.mutate(hasil)}>
+          <p className="text-base text-ink">
+            Penjelasan belum bisa ditampilkan sekarang. Hasil peringkat tetap
+            tersedia.
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-3"
+            onClick={() => p.mutate(hasil)}
+          >
             Coba lagi
           </Button>
         </div>
       ) : (
-        <p className="mt-1 text-base whitespace-pre-line text-ink">{p.data?.penjelasan}</p>
+        <p className="mt-1 text-base whitespace-pre-line text-ink">
+          {p.data?.penjelasan}
+        </p>
       )}
     </div>
   );

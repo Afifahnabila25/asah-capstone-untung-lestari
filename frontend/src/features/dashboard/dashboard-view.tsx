@@ -55,15 +55,8 @@ export function DashboardView() {
               </p>
               <h1 className="truncate text-2xl font-extrabold tracking-tight">UD Untung Lestari</h1>
             </div>
-            <button
-              type="button"
-              onClick={openCatat}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-4 font-semibold ring-1 ring-white/35 hover:bg-white/20 lg:hidden"
-            >
-              <Plus className="size-5" aria-hidden /> Catat
-            </button>
           </div>
-          <div className="mt-5 lg:max-w-lg">
+          <div className="mt-5">
             <Segmented label="Periode ringkasan" tone="onBrand" value={periode} onChange={setPeriode} options={periodeOptions} />
             <p className="mt-2 text-sm text-on-brand-2" aria-live="polite">
               Ringkasan {labelRentang(periode)}
@@ -117,9 +110,9 @@ export function DashboardView() {
       </div>
 
       <StickyAction>
-        <Link href="/pembelian/baru" className={buttonClasses({ block: true })}>
-          <Plus className="size-5" aria-hidden /> Catat Pembelian Gabah
-        </Link>
+        <button type="button" onClick={openCatat} className={buttonClasses({ block: true })}>
+          <Plus className="size-5" aria-hidden /> Tambahkan Catatan
+        </button>
       </StickyAction>
     </>
   );

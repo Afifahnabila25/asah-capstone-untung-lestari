@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Factory, LayoutDashboard, LogOut, Menu, Plus, Truck, Wheat } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { dangerGhostClasses } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/hooks";
 import { NavBadge } from "./nav-badge";
 import { navGroups } from "./nav-items";
@@ -82,9 +83,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => logout.mutate()}
-            className="flex h-10 w-full items-center gap-3 rounded-[8px] px-2.5 text-[15px] font-medium text-ink hover:bg-bg"
+            className={cn("flex h-10 w-full items-center gap-3 rounded-[8px] px-2.5 text-[15px] font-medium", dangerGhostClasses)}
           >
-            <LogOut className="size-[18px] text-ink-2" aria-hidden /> Keluar
+            <LogOut className="size-[18px]" aria-hidden /> Keluar
           </button>
         </div>
       </aside>

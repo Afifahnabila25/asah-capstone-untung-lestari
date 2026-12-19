@@ -4,6 +4,7 @@ import { ChevronRight, LogOut } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { NavBadge } from "@/components/layout/nav-badge";
 import { navGroups } from "@/components/layout/nav-items";
+import { dangerGhostClasses } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/hooks";
 
 export default function MenuPage() {
@@ -33,7 +34,7 @@ export default function MenuPage() {
         <button
           type="button"
           onClick={() => logout.mutate()}
-          className="mt-6 flex min-h-14 w-full items-center gap-3 rounded-card border border-line bg-surface px-4 font-medium text-danger hover:bg-danger-tint"
+          className={`mt-6 flex min-h-14 w-full items-center gap-3 rounded-card border border-danger/25 bg-surface px-4 font-medium ${dangerGhostClasses}`}
         >
           <LogOut className="size-5" aria-hidden /> Keluar
         </button>

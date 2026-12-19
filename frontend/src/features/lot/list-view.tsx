@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ChevronRight, Package, Plus, Search, X } from "lucide-react";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { Button, buttonClasses, dangerGhostClasses } from "@/components/ui/button";
+import { NavigasiHalaman, UkuranHalaman } from "@/components/ui/pagination";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { PageHeader } from "@/components/layout/page-header";
 import { cn } from "@/lib/cn";
@@ -33,12 +34,22 @@ export function LotListView() {
   const params = useSearchParams();
   const filter = (FILTER.find((f) => f.value === params.get("status"))?.value ?? "semua") as Filter;
   const [cari, setCari] = useState("");
+  const [ukuranHalaman, setUkuranHalaman] = useState(10);
+  const [halamanDipilih, setHalaman] = useState(1);
+  const awalDaftar = useRef<HTMLDivElement>(null);
 
   function setFilter(f: Filter) {
+    if (f === filter) return;
+    setHalaman(1);
     const p = new URLSearchParams(params);
     if (f === "semua") p.delete("status");
     else p.set("status", f);
     router.replace(`${pathname}${p.size ? `?${p}` : ""}`, { scroll: false });
+  }
+
+  function ubahCari(kata: string) {
+    setCari(kata);
+    setHalaman(1);
   }
 
   const semua = useMemo(() => q.data ?? [], [q.data]);
@@ -50,6 +61,17 @@ export function LotListView() {
       (!kata || String(l.id).includes(kata) || kodeLot(l.id).toLowerCase().includes(cari.trim().toLowerCase()) || nama(l.pengepul_id).toLowerCase().includes(cari.trim().toLowerCase())),
   );
   const totalTersedia = semua.reduce((s, l) => s + l.berat_tersedia, 0);
+  const jumlahHalaman = Math.max(1, Math.ceil(hasil.length / ukuranHalaman));
+  const halaman = Math.min(halamanDipilih, jumlahHalaman);
+  const mulai = (halaman - 1) * ukuranHalaman;
+  const tampil = hasil.slice(mulai, mulai + ukuranHalaman);
+
+  function pindahHalaman(tujuan: number) {
+    if (tujuan === halaman) return;
+    setHalaman(tujuan);
+    awalDaftar.current?.focus({ preventScroll: true });
+    awalDaftar.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
 
   return (
     <>
@@ -98,7 +120,7 @@ export function LotListView() {
               <input
                 type="search"
                 value={cari}
-                onChange={(e) => setCari(e.target.value)}
+                onChange={(e) => ubahCari(e.target.value)}
                 placeholder="Cari lot atau pengepul"
                 aria-label="Cari lot"
                 className="h-12 w-full rounded-control border border-line-strong bg-surface pr-12 pl-11 text-base text-ink hover:border-ink-3 focus:border-brand focus:ring-3 focus:ring-brand/20 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
@@ -106,47 +128,53 @@ export function LotListView() {
               {cari && (
                 <button
                   type="button"
-                  onClick={() => setCari("")}
+                  onClick={() => ubahCari("")}
                   aria-label="Hapus pencarian"
-                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-ink-2 hover:text-ink"
+                  className={cn("absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-control", dangerGhostClasses)}
                 >
                   <X className="size-5" aria-hidden />
                 </button>
               )}
             </div>
 
-            <div role="group" aria-label="Saring menurut status" className="mt-3 flex flex-wrap gap-2">
-              {FILTER.map((f) => {
-                const on = f.value === filter;
-                const n = semua.filter(f.cocok).length;
-                return (
-                  <button
-                    key={f.value}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setFilter(f.value)}
-                    className={cn(
-                      "inline-flex h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors duration-150",
-                      on ? "border-brand bg-brand text-on-brand" : "border-line-strong bg-surface text-ink hover:bg-bg",
-                    )}
-                  >
-                    {f.label}
-                    <span className={cn("num", on ? "text-on-brand-2" : "text-ink-2")}>{n}</span>
-                  </button>
-                );
-              })}
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div role="group" aria-label="Saring menurut status" className="flex flex-wrap gap-2 sm:flex-1">
+                {FILTER.map((f) => {
+                  const on = f.value === filter;
+                  const n = semua.filter(f.cocok).length;
+                  return (
+                    <button
+                      key={f.value}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setFilter(f.value)}
+                      className={cn(
+                        "inline-flex h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors duration-150",
+                        on ? "border-brand bg-brand text-on-brand" : "border-line-strong bg-surface text-ink hover:bg-bg",
+                      )}
+                    >
+                      {f.label}
+                      <span className={cn("num", on ? "text-on-brand-2" : "text-ink-2")}>{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <UkuranHalaman value={ukuranHalaman} onChange={(ukuran) => {
+                setUkuranHalaman(ukuran);
+                setHalaman(1);
+              }} />
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-card border border-line bg-surface">
+            <div ref={awalDaftar} tabIndex={-1} className="mt-4 scroll-mt-20 overflow-hidden rounded-card border border-line bg-surface">
               {hasil.length === 0 ? (
                 <EmptyState
                   text={cari ? `Tidak ada lot yang cocok dengan "${cari.trim()}".` : `Tidak ada lot berstatus ${aktif.label.toLowerCase()}.`}
                   action={
                     <Button
-                      variant="secondary"
+                      variant="danger-ghost"
                       size="sm"
                       onClick={() => {
-                        setCari("");
+                        ubahCari("");
                         setFilter("semua");
                       }}
                     >
@@ -156,13 +184,20 @@ export function LotListView() {
                 />
               ) : (
                 <ul className="divide-y divide-line">
-                  {hasil.map((l) => (
+                  {tampil.map((l) => (
                     <LotRow key={l.id} lot={l} namaPengepul={nama(l.pengepul_id)} />
                   ))}
                 </ul>
               )}
             </div>
-            {hasil.length > 0 && (cari || filter !== "semua") && (
+            {jumlahHalaman > 1 ? (
+              <div className="mt-3 space-y-3">
+                <p className="text-sm text-ink-2">
+                  Menampilkan {mulai + 1}–{mulai + tampil.length} dari {hasil.length} lot
+                </p>
+                <NavigasiHalaman label="Halaman daftar lot gabah" halaman={halaman} jumlahHalaman={jumlahHalaman} pindah={pindahHalaman} />
+              </div>
+            ) : hasil.length > 0 && (cari || filter !== "semua") && (
               <p className="mt-2 text-sm text-ink-2">
                 Menampilkan {hasil.length} dari {semua.length} lot
               </p>
