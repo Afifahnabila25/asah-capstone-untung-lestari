@@ -1,7 +1,10 @@
 "use client";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Truck, Warehouse } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
+import { NavigasiHalaman, UkuranHalaman } from "@/components/ui/pagination";
+import { Segmented } from "@/components/ui/segmented";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { PageHeader, StickyAction } from "@/components/layout/page-header";
 import { formatKg, formatTanggal } from "@/lib/format";
@@ -12,9 +15,34 @@ import { kodeKloter } from "@/features/produksi/jenis";
 import type { MutasiStok } from "@/types/contract";
 import { useMutasiStok, useStok } from "./hooks";
 
+type FilterMutasi = "semua" | "masuk" | "keluar";
+const FILTER_MUTASI: { value: FilterMutasi; label: string }[] = [
+  { value: "semua", label: "Semua" },
+  { value: "masuk", label: "Masuk" },
+  { value: "keluar", label: "Keluar" },
+];
+
 export function StokView() {
   const stok = useStok();
   const mutasi = useMutasiStok();
+  const [filter, setFilter] = useState<FilterMutasi>("semua");
+  const [ukuranHalaman, setUkuranHalaman] = useState(10);
+  const [halamanDipilih, setHalaman] = useState(1);
+  const awalDaftar = useRef<HTMLDivElement>(null);
+
+  const semua = mutasi.data ?? [];
+  const tersaring = filter === "semua" ? semua : semua.filter((m) => m.jenis_mutasi === filter);
+  const jumlahHalaman = Math.max(1, Math.ceil(tersaring.length / ukuranHalaman));
+  const halaman = Math.min(halamanDipilih, jumlahHalaman);
+  const mulai = (halaman - 1) * ukuranHalaman;
+  const tampil = tersaring.slice(mulai, mulai + ukuranHalaman);
+
+  function pindahHalaman(tujuan: number) {
+    if (tujuan === halaman) return;
+    setHalaman(tujuan);
+    awalDaftar.current?.focus({ preventScroll: true });
+    awalDaftar.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
 
   return (
     <>
@@ -29,7 +57,20 @@ export function StokView() {
         }
       />
       <div className="mx-auto max-w-5xl px-4 pt-4 pb-28 lg:px-8 lg:pb-10">
-        <section aria-label="Stok tersedia" className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
+        <div className="mb-4 rounded-card bg-brand">
+          <Segmented
+            label="Jenis mutasi stok"
+            tone="onBrand"
+            value={filter}
+            options={FILTER_MUTASI}
+            onChange={(pilihan) => {
+              if (pilihan === filter) return;
+              setFilter(pilihan);
+              setHalaman(1);
+            }}
+          />
+        </div>
+        <section aria-label="Stok tersedia" className="mb-4 rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
           <p className="text-sm text-ink-2">PK tersedia</p>
           {stok.isPending ? (
             <Skeleton className="mt-1 h-10 w-40" />
@@ -39,28 +80,37 @@ export function StokView() {
             <p className="num mt-0.5 text-3xl font-bold tracking-tight text-ink">{formatKg(stok.data.stok_tersedia)}</p>
           )}
         </section>
-
-        <h2 className="mt-7 mb-2 text-lg font-bold text-ink">Keluar masuk PK</h2>
+        <div className="mb-4 sm:flex sm:justify-end">
+          <UkuranHalaman value={ukuranHalaman} onChange={(ukuran) => {
+            setUkuranHalaman(ukuran);
+            setHalaman(1);
+          }} />
+        </div>
         {mutasi.isPending ? (
           <Skeleton className="h-64 rounded-card" />
         ) : mutasi.isError ? (
           <div className="rounded-card border border-line bg-surface">
             <ErrorState onRetry={() => mutasi.refetch()} />
           </div>
-        ) : mutasi.data.length === 0 ? (
+        ) : tersaring.length === 0 ? (
           <div className="rounded-card border border-line bg-surface">
             <EmptyState
               icon={<Warehouse className="size-6" aria-hidden />}
-              title="Belum ada PK masuk atau keluar."
-              text="Stok bertambah saat hasil giling dicatat, dan berkurang saat PK dijual."
+              title={filter === "semua" ? "Belum ada PK masuk atau keluar." : `Belum ada catatan PK ${filter}.`}
+              text={filter === "semua" ? "Stok bertambah saat hasil giling dicatat, dan berkurang saat PK dijual." : undefined}
             />
           </div>
         ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-            {mutasi.data.map((m) => (
-              <BarisMutasi key={m.id} m={m} />
-            ))}
-          </ul>
+          <div ref={awalDaftar} tabIndex={-1} className="flex scroll-mt-20 flex-col gap-6">
+            <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
+              {tampil.map((m) => (
+                <BarisMutasi key={m.id} m={m} />
+              ))}
+            </ul>
+            {jumlahHalaman > 1 && (
+              <NavigasiHalaman label="Halaman riwayat keluar masuk PK" halaman={halaman} jumlahHalaman={jumlahHalaman} pindah={pindahHalaman} />
+            )}
+          </div>
         )}
       </div>
       <StickyAction>
