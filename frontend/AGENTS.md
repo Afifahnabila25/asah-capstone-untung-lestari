@@ -1,3 +1,15 @@
+# Aturan proyek (UD Untung Lestari)
+
+Baca `HANDOFF.md` lebih dulu: berisi status terakhir, daftar pekerjaan, dan keputusan pengguna.
+
+- Edit hanya di `frontend/` pada branch `frontend`. Jangan membuat branch atau remote baru tanpa diminta.
+- Commit dan PR **tanpa** atribusi AI (`Co-Authored-By`, "Generated with ...").
+- Proxy `rewrites` di `next.config.ts` hanya untuk lokal; jangan di-commit.
+- `backend/` dikerjakan orang lain. Jangan ubah di sana; usulan perubahan dikirim sebagai paket atau pesan.
+- Jangan push atau membuat PR tanpa diminta.
+- Rendemen yang dihitung FE selalu berlabel "Perkiraan rendemen".
+- Bahasa UI dan komentar: Indonesia.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
