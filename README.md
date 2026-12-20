@@ -40,7 +40,17 @@ Frontend berbicara dengan backend. Backend meneruskan permintaan fitur AI (predi
 Dashboard disematkan di frontend sebagai iframe. Frontend mengirim token login ke dashboard, dashboard memeriksa token itu ke backend (`/api/v1/auth/me`), lalu membaca data ringkasan dari reporting views di database dengan role read-only. Detail handshake ada di [dashboard/docs/INTEGRATION.md](dashboard/docs/INTEGRATION.md).
  
 Semua angka dari layanan AI berasal dari data simulasi, bukan data asli UD Untung Lestari. Tampilan aplikasi wajib menandainya sebagai data simulasi.
- 
+
+## Model AI
+
+Artefak model prediksi rendemen (`rendemen_model.joblib`, regresi Ridge dengan fitur pengepul dan harga beli) disimpan di Google Drive:
+
+[rendemen_model.joblib di Google Drive](https://drive.google.com/file/d/1rD50I_TZr8MhZEXOwrV_8OAqtM3ZELAM/view?usp=drivesdk)
+
+Akun `capstone@student.devacademy.id` memiliki akses untuk melihat dan mengunduh file tersebut.
+
+Untuk memakainya, unduh file itu lalu letakkan di `model-ai/models/rendemen_model.joblib`. File `.joblib` tidak ikut di-commit ke repository. Model juga bisa dilatih ulang dengan `python -m src.train_final` (jalankan dari folder `model-ai`), yang menghasilkan file yang sama beserta `meta.json`. Penjelasan lengkap model, data, dan evaluasinya ada di [model-ai/README.md](model-ai/README.md).
+
 ## Menjalankan secara lokal
  
 Tiap bagian dijalankan sendiri. Urutan yang disarankan: layanan AI, backend, lalu frontend.
