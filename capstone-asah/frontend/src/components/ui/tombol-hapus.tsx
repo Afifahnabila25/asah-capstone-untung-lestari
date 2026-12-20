@@ -50,10 +50,10 @@ export function TombolHapus({
   return (
     <>
       <Button
-        variant="secondary"
+        variant="danger-ghost"
         size={size}
         block={block}
-        className="text-danger"
+        className="border border-danger/25 bg-surface"
         icon={<Trash2 className={size === "sm" ? "size-4" : "size-5"} aria-hidden />}
         onClick={() => {
           setGagal(null);

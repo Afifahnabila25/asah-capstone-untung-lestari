@@ -46,13 +46,13 @@ Token login disimpan di `sessionStorage` (`ul.token`) dan dikirim sebagai header
 
 | Menu | Isi |
 |---|---|
-| Beranda | Ringkasan dengan pilihan periode |
-| Laporan | Sematan Looker Studio |
+| Beranda | Ringkasan dengan pilihan periode; di ponsel tombol bawah "Tambahkan Catatan" membuka pilihan catatan |
+| Laporan | Dashboard dari tim Data Science, disematkan lewat iframe (`laporan/dashboard-frame.tsx`); token login dikirim lewat `postMessage` ke satu origin saja. Belum boleh dideploy, lihat `HANDOFF.md` |
 | Rekomendasi | Prediksi rendemen, peringkat pengepul, dan penjelasan dari layanan AI (lewat backend) |
 | Pembelian | Daftar, nota tunggal/gabungan, detail, ubah, hapus, nota PDF |
 | Lot | Daftar dengan filter status dan cari, detail, perjalanan lot |
 | Pengeringan & Giling | Kloter (catat, ubah, hapus) dan hasil produksi |
-| Stok | Beras tersedia dan keluar masuk |
+| Stok | PK (padi pecah kulit) tersedia dan keluar masuk |
 | Penjualan | Daftar, catat, detail, ubah, hapus, invoice dan surat jalan PDF |
 | Biaya | Daftar dan catat biaya operasional |
 | Riwayat | Riwayat transaksi |
@@ -60,19 +60,11 @@ Token login disimpan di `sessionStorage` (`ul.token`) dan dikirim sebagai header
 
 Status di atas berdasarkan kode FE. Alur lengkap dengan backend sungguhan belum diuji menyeluruh.
 
+Pekerjaan yang masih terbuka dan aturan kerja ada di [`HANDOFF.md`](./HANDOFF.md).
+
 ## Catatan teknis
 
 - `cacheComponents` menyimpan state halaman yang ditinggalkan, jadi setiap halaman form dibungkus `<FormSegar>`.
 - Rendemen yang dihitung FE selalu diberi label "Perkiraan rendemen", karena perhitungan resmi milik backend.
 
-## Celah kontrak (tanyakan ke BE)
 
-1. `GET /pembelian`, `lots[]`, dan `GET /lot` tidak membawa nama pengepul. FE mencarinya dari `GET /pengepul`. Usul: tambah `pengepul_nama` dan jumlah pengepul per nota.
-2. Format `error.details` 422. FE menerima `{field, message}` maupun `{loc, msg}` bawaan FastAPI.
-3. Aturan nota: tunggal = tepat 1 baris, gabungan ≥ 2, pengepul ganda ditolak FE, tanggal tidak boleh di masa depan.
-4. Kode lot `L-0012` hanya format tampilan dari `id`. Apakah BE punya kode lot sendiri?
-5. Riwayat lot ada di dua tempat: `GET /lot/{id}` (`riwayat`) dan `GET /riwayat/lot/{id}`. FE memakai yang kedua.
-6. Enum dan kapitalisasi status lot. FE menormalkan ke huruf kecil dan menampilkan status tak dikenal apa adanya.
-7. `GET /stok/mutasi`: nilai `jenis_mutasi` dan `sumber` untuk penjualan. FE memakai `keluar` dan `penjualan`; untuk `hasil_produksi`, `referensi_id` dianggap id hasil produksi.
-8. `GET /penjualan/{id}`: FE menganggap bentuknya seperti baris daftar ditambah `catatan`.
-9. Belum ada role pengguna; semua akun aktif punya akses penuh.

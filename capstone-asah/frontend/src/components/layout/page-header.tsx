@@ -10,8 +10,11 @@ export function PageHeader({
   backLabel = "Kembali",
   actions,
   narrow,
+  full,
 }: {
   narrow?: boolean;
+  /** Tanpa batas lebar, untuk halaman yang isinya selebar layar. */
+  full?: boolean;
   title: string;
   description?: ReactNode;
   backHref?: string;
@@ -20,7 +23,7 @@ export function PageHeader({
 }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm">
-      <div className={`mx-auto flex min-h-16 items-center gap-2 px-4 py-2 lg:px-8 ${narrow ? "max-w-2xl" : "max-w-5xl"}`}>
+      <div className={`mx-auto flex min-h-16 items-center gap-2 px-4 py-2 lg:px-8 ${full ? "" : narrow ? "max-w-2xl" : "max-w-5xl"}`}>
         {backHref && (
           <Link
             href={backHref}
@@ -30,7 +33,7 @@ export function PageHeader({
             <ArrowLeft className="size-[22px]" aria-hidden />
           </Link>
         )}
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 ${full ? "flex items-baseline gap-3" : ""}`}>
           <h1 className="truncate text-xl font-bold tracking-tight text-ink">{title}</h1>
           {description && <p className="truncate text-sm text-ink-2">{description}</p>}
         </div>

@@ -2,14 +2,17 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "danger-ghost";
 type Size = "md" | "sm";
+
+export const dangerGhostClasses = "text-danger hover:bg-danger-tint active:bg-danger-tint";
 
 const variants: Record<Variant, string> = {
   primary: "bg-brand text-on-brand hover:bg-brand-press active:bg-brand-press shadow-card",
   secondary: "bg-surface text-ink border border-line-strong hover:bg-bg active:bg-line",
   ghost: "text-brand hover:bg-brand-tint active:bg-brand-tint",
   danger: "bg-danger text-white hover:brightness-95",
+  "danger-ghost": dangerGhostClasses,
 };
 
 const sizes: Record<Size, string> = {

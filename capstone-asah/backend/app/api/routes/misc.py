@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.core.pdf_dokumen import buat_invoice, buat_nota_pembelian, buat_surat_jalan
 from app.core.responses import error, success
 
 router = APIRouter(tags=["Riwayat, biaya, dokumen"])
@@ -105,7 +106,7 @@ def transaction_history(
           NULL::numeric,b.jumlah
         FROM biaya_operasional b
       ) t
-      WHERE {date_filter} AND (:jenis IS NULL OR t.jenis_transaksi=:jenis)
+      WHERE {date_filter} AND (CAST(:jenis AS text) IS NULL OR t.jenis_transaksi=CAST(:jenis AS text))
       ORDER BY t.tanggal DESC,t.referensi_id DESC
       LIMIT :limit OFFSET :offset
     """),{**params,"jenis":jenis_transaksi,"limit":limit,"offset":(page-1)*limit}).mappings().all()
@@ -120,41 +121,18 @@ def transaction_history(
     return success("Riwayat berhasil diambil",result)
 
 
-def _pdf(lines:list[str])->bytes:
-    def esc(value:str)->str:
-        value=value.encode("latin-1","replace").decode("latin-1")
-        return value.replace("\\","\\\\").replace("(","\\(").replace(")","\\)")
-    stream="BT\n/F1 12 Tf\n50 790 Td\n16 TL\n"
-    for line in lines:
-        stream+=f"({esc(line)}) Tj\nT*\n"
-    stream+="ET"
-    objects=[
-      "<< /Type /Catalog /Pages 2 0 R >>",
-      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-      f"<< /Length {len(stream.encode('latin-1'))} >>\nstream\n{stream}\nendstream",
-      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    ]
-    pdf=b"%PDF-1.4\n"; offsets=[0]
-    for i,obj in enumerate(objects,1):
-        offsets.append(len(pdf));pdf+=f"{i} 0 obj\n{obj}\nendobj\n".encode("latin-1")
-    xref=len(pdf);pdf+=f"xref\n0 {len(objects)+1}\n0000000000 65535 f \n".encode()
-    for offset in offsets[1:]:pdf+=f"{offset:010d} 00000 n \n".encode()
-    pdf+=f"trailer\n<< /Size {len(objects)+1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF".encode()
-    return pdf
-
-
-def _pdf_response(lines:list[str],filename:str):
+def _pdf_response(content: bytes, filename: str) -> Response:
     return Response(
-      content=_pdf(lines),media_type="application/pdf",
-      headers={"Content-Disposition":f'attachment; filename="{filename}"'}
+        content=content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
 @router.get("/dokumen/pembelian/{item_id}/nota")
 def purchase_note(item_id:int, _:dict=Depends(get_current_user),db:Session=Depends(get_db)):
     purchase=db.execute(text("""
-      SELECT id,tanggal,tipe_nota,total_berat_gabah,total_pembelian
+      SELECT id,tanggal,tipe_nota,total_berat_gabah,total_pembelian,catatan
       FROM pembelian WHERE id=:id
     """),{"id":item_id}).mappings().first()
     if not purchase:_raise(404,"Pembelian tidak ditemukan","NOT_FOUND",None)
@@ -163,33 +141,19 @@ def purchase_note(item_id:int, _:dict=Depends(get_current_user),db:Session=Depen
       FROM lots l JOIN pengepul s ON s.id=l.pengepul_id
       WHERE l.pembelian_id=:id ORDER BY l.id
     """),{"id":item_id}).mappings().all()
-    body=["UD UNTUNG LESTARI - NOTA PEMBELIAN GABAH",
-          f"Nomor: {purchase['id']} | Tanggal: {purchase['tanggal']} | Jenis: {purchase['tipe_nota']}",""]
-    for line in lines:
-        body.append(f"{line['nama']}: {_num(line['berat_awal']):,.2f} kg x Rp{_num(line['harga_per_kg']):,.0f} = Rp{_num(line['total_harga']):,.0f}")
-    body += ["",f"Total berat: {_num(purchase['total_berat_gabah']):,.2f} kg",
-             f"Total pembelian: Rp{_num(purchase['total_pembelian']):,.0f}",""]
-    return _pdf_response(body,f"nota-pembelian-{item_id}.pdf")
+    return _pdf_response(buat_nota_pembelian(purchase, lines), f"nota-pembelian-{item_id}.pdf")
 
 
 def _sale_document(item_id:int,kind:str,db:Session):
     sale=db.execute(text("""
-      SELECT j.id,j.tanggal,j.berat_pk AS berat_pk,j.harga_per_kg,j.total_penjualan,f.nama
+      SELECT j.id,j.tanggal,j.berat_pk,j.harga_per_kg,j.total_penjualan,j.catatan,
+             f.nama,f.alamat,f.no_telepon
       FROM penjualan j JOIN pabrik f ON f.id=j.pabrik_id WHERE j.id=:id
     """),{"id":item_id}).mappings().first()
     if not sale:_raise(404,"Penjualan tidak ditemukan","NOT_FOUND",None)
     if kind=="invoice":
-        lines=["UD UNTUNG LESTARI - INVOICE",f"Nomor: {sale['id']} | Tanggal: {sale['tanggal']}",
-          f"Pelanggan: {sale['nama']}",f"Padi pecah kulit (PK): {_num(sale['berat_pk']):,.2f} kg",
-          f"Harga per kg: Rp{_num(sale['harga_per_kg']):,.0f}",
-          f"Total: Rp{_num(sale['total_penjualan']):,.0f}"]
-        filename=f"invoice-penjualan-{item_id}.pdf"
-    else:
-        lines=["UD UNTUNG LESTARI - SURAT JALAN",f"Nomor: {sale['id']} | Tanggal: {sale['tanggal']}",
-          f"Penerima: {sale['nama']}",f"Barang: Padi pecah kulit (PK)",f"Jumlah: {_num(sale['berat_pk']):,.2f} kg",
-          "Tanda tangan penerima: __________________"]
-        filename=f"surat-jalan-{item_id}.pdf"
-    return _pdf_response(lines,filename)
+        return _pdf_response(buat_invoice(sale), f"invoice-penjualan-{item_id}.pdf")
+    return _pdf_response(buat_surat_jalan(sale), f"surat-jalan-{item_id}.pdf")
 
 
 @router.get("/dokumen/penjualan/{item_id}/invoice")

@@ -55,15 +55,8 @@ export function DashboardView() {
               </p>
               <h1 className="truncate text-2xl font-extrabold tracking-tight">UD Untung Lestari</h1>
             </div>
-            <button
-              type="button"
-              onClick={openCatat}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-4 font-semibold ring-1 ring-white/35 hover:bg-white/20 lg:hidden"
-            >
-              <Plus className="size-5" aria-hidden /> Catat
-            </button>
           </div>
-          <div className="mt-5 lg:max-w-lg">
+          <div className="mt-5">
             <Segmented label="Periode ringkasan" tone="onBrand" value={periode} onChange={setPeriode} options={periodeOptions} />
             <p className="mt-2 text-sm text-on-brand-2" aria-live="polite">
               Ringkasan {labelRentang(periode)}
@@ -79,9 +72,9 @@ export function DashboardView() {
           </div>
         ) : (
           <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-4", dash.isFetching && d && "opacity-70 transition-opacity")}>
-            <Stat label="Stok PK" value={d && formatKg(d.stok_pk)} sub="per hari ini" lead />
+            <Stat label="Stok Padi PK" value={d && formatKg(d.stok_pk)} sub="per hari ini" lead />
             <Stat label="Gabah dibeli" value={d && formatKg(d.total_pembelian_gabah)} />
-            <Stat label="PK dihasilkan" value={d && formatKg(d.total_hasil_pk)} />
+            <Stat label="Padi PK dihasilkan" value={d && formatKg(d.total_hasil_pk)} />
             <Stat
               label="Penjualan"
               value={d && formatRupiahRingkas(d.total_penjualan)}
@@ -101,7 +94,7 @@ export function DashboardView() {
                 icon={<Package className="size-5" aria-hidden />}
                 value={d?.jumlah_lot_aktif}
                 unit="lot gabah"
-                text="belum selesai digiling"
+                text="belum digiling"
               />
               <ProsesRow
                 href="/produksi"
@@ -117,9 +110,9 @@ export function DashboardView() {
       </div>
 
       <StickyAction>
-        <Link href="/pembelian/baru" className={buttonClasses({ block: true })}>
-          <Plus className="size-5" aria-hidden /> Catat Pembelian Gabah
-        </Link>
+        <button type="button" onClick={openCatat} className={buttonClasses({ block: true })}>
+          <Plus className="size-5" aria-hidden /> Tambahkan Catatan
+        </button>
       </StickyAction>
     </>
   );

@@ -1,9 +1,12 @@
 "use client";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, Wheat } from "lucide-react";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
-import { buttonClasses } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
+import { FilterPeriode, useFilterPeriode } from "@/components/layout/filter-periode";
+import { NavigasiHalaman, UkuranHalaman } from "@/components/ui/pagination";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { PageHeader, StickyAction } from "@/components/layout/page-header";
 import { formatKg, formatRupiah, parseTanggal } from "@/lib/format";
@@ -31,7 +34,33 @@ function kelompokBulan(list: PembelianRingkas[]): Bulan[] {
 
 export function PembelianListView() {
   const q = usePembelianList();
-  const bulan = kelompokBulan(q.data ?? []);
+  const [ukuranHalaman, setUkuranHalaman] = useState(10);
+  const [halamanDipilih, setHalaman] = useState(1);
+  const awalDaftar = useRef<HTMLDivElement>(null);
+  const filter = useFilterPeriode(() => setHalaman(1));
+  const nota = (q.data ?? []).filter(({ tanggal }) => filter.cocok(tanggal));
+  const jumlahHalaman = Math.max(1, Math.ceil(nota.length / ukuranHalaman));
+  const halaman = Math.min(halamanDipilih, jumlahHalaman);
+  const mulai = (halaman - 1) * ukuranHalaman;
+  const akhir = mulai + ukuranHalaman;
+  const bulan = kelompokBulan(nota);
+
+  // Ringkasan bulan mencakup seluruh nota dalam periode yang dipilih.
+  const bulanTampil: (Bulan & { jumlahNotaBulan: number })[] = [];
+  let posisi = 0;
+  for (const b of bulan) {
+    const items = b.items.slice(Math.max(0, mulai - posisi), Math.max(0, akhir - posisi));
+    posisi += b.items.length;
+    if (items.length) bulanTampil.push({ ...b, items, jumlahNotaBulan: b.items.length });
+    if (posisi >= akhir) break;
+  }
+
+  function pindahHalaman(tujuan: number) {
+    if (tujuan === halaman) return;
+    setHalaman(tujuan);
+    awalDaftar.current?.focus({ preventScroll: true });
+    awalDaftar.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
 
   return (
     <>
@@ -47,6 +76,12 @@ export function PembelianListView() {
         }
       />
       <div className="mx-auto max-w-5xl px-4 pt-4 pb-28 lg:px-8 lg:pb-10">
+        <FilterPeriode label="Periode pembelian" filter={filter}>
+          <UkuranHalaman value={ukuranHalaman} onChange={(ukuran) => {
+            setUkuranHalaman(ukuran);
+            setHalaman(1);
+          }} />
+        </FilterPeriode>
         {q.isPending ? (
           <div className="overflow-hidden rounded-card border border-line bg-surface">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -60,28 +95,34 @@ export function PembelianListView() {
           <div className="rounded-card border border-line bg-surface">
             <ErrorState onRetry={() => q.refetch()} />
           </div>
+        ) : !filter.siap ? (
+          filter.belumLengkap && <p className="text-sm text-ink-2">Isi tanggal awal dan akhir untuk melihat nota.</p>
         ) : bulan.length === 0 ? (
           <div className="rounded-card border border-line bg-surface">
             <EmptyState
               icon={<Wheat className="size-6" aria-hidden />}
-              text="Belum ada pembelian gabah yang dicatat."
+              text={filter.periode === "semua" ? "Belum ada pembelian gabah yang dicatat." : "Tidak ada pembelian pada periode ini."}
               action={
-                <Link href="/pembelian/baru" className={buttonClasses()}>
-                  <Plus className="size-5" aria-hidden /> Catat pembelian pertama
-                </Link>
+                filter.periode === "semua" ? (
+                  <Link href="/pembelian/baru" className={buttonClasses()}>
+                    <Plus className="size-5" aria-hidden /> Catat pembelian pertama
+                  </Link>
+                ) : (
+                  <Button variant="secondary" onClick={() => filter.gantiPeriode("semua")}>Lihat semua</Button>
+                )
               }
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-6">
-            {bulan.map((b) => (
+          <div ref={awalDaftar} tabIndex={-1} className="flex scroll-mt-20 flex-col gap-6">
+            {bulanTampil.map((b) => (
               <section key={b.key} aria-labelledby={`b-${b.key}`}>
                 <div className="sticky top-16 z-10 -mx-4 flex flex-wrap items-baseline justify-between gap-x-3 bg-bg/95 px-4 py-2 backdrop-blur-sm lg:mx-0 lg:px-0">
                   <h2 id={`b-${b.key}`} className="text-base font-bold text-ink capitalize">
                     {b.label}
                   </h2>
                   <p className="num text-sm text-ink-2">
-                    {b.items.length} nota · {formatKg(b.kg)} · {formatRupiah(b.rp)}
+                    {b.jumlahNotaBulan} nota · {formatKg(b.kg)} · {formatRupiah(b.rp)}
                   </p>
                 </div>
                 <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
@@ -91,6 +132,9 @@ export function PembelianListView() {
                 </ul>
               </section>
             ))}
+            {jumlahHalaman > 1 && (
+              <NavigasiHalaman label="Halaman daftar pembelian gabah" halaman={halaman} jumlahHalaman={jumlahHalaman} pindah={pindahHalaman} />
+            )}
           </div>
         )}
       </div>

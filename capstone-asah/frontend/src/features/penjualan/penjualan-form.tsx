@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/states";
@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api/client";
 import { applyServerErrors, pesanError } from "@/lib/api/errors";
 import { formatKg, formatRupiah, formatTanggalPanjang, hariIni, parseAngka, rapikanAngka } from "@/lib/format";
 import { usePabrikList } from "@/features/master/hooks";
+import { KontakFormSheet } from "@/features/master/kontak-form";
 import { useStok } from "@/features/stok/hooks";
 import type { PenjualanDetail } from "@/types/contract";
 import { useCreatePenjualan, useUbahPenjualan } from "./hooks";
@@ -23,7 +24,7 @@ function pesanStok(err: unknown) {
   if (!(err instanceof ApiError) || err.code !== "INSUFFICIENT_STOCK") return null;
   const d = err.details as { requested?: number; available?: number } | null;
   if (typeof d?.requested !== "number" || typeof d?.available !== "number") return `${err.message}.`;
-  return `Stok PK tidak cukup: diminta ${formatKg(d.requested)}, tersedia ${formatKg(d.available)}.`;
+  return `Stok Padi PK tidak cukup: diminta ${formatKg(d.requested)}, tersedia ${formatKg(d.available)}.`;
 }
 
 /** Form catat penjualan; dengan `ubah` menjadi form ubah penjualan itu (PUT, kontrak §31). */
@@ -35,6 +36,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
   const simpan = ubah ? perbarui : create;
   const pabrik = usePabrikList();
   const stok = useStok();
+  const [tambahPabrik, setTambahPabrik] = useState(false);
   const [gagal, setGagal] = useState<string | null>(null);
 
   const form = useForm<PenjualanValues>({
@@ -76,7 +78,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
       perbarui.mutate(keRequest(v), {
         ...opsi,
         onSuccess: () => {
-          toast("success", "Penjualan diperbarui. Stok PK disesuaikan.");
+          toast("success", "Penjualan diperbarui. Stok Padi PK disesuaikan.");
           router.replace(`/penjualan/${ubah.id}`);
         },
       });
@@ -94,9 +96,10 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
     register(name, { onBlur: (e) => setValue(name, rapikanAngka(e.target.value)) });
 
   return (
+    <>
     <form onSubmit={onSubmit} noValidate className="flex min-h-dvh flex-col lg:min-h-0">
       <PageHeader
-        title={ubah ? "Ubah Penjualan" : "Catat Penjualan PK"}
+        title={ubah ? "Ubah Penjualan" : "Catat Penjualan Padi PK"}
         backHref={ubah ? `/penjualan/${ubah.id}` : "/penjualan"}
         backLabel={ubah ? "Batal, kembali ke detail penjualan" : "Batal, kembali ke daftar penjualan"}
         narrow
@@ -125,11 +128,7 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
         {pabrik.isSuccess && pabrik.data.length === 0 && (
           <div className="mb-5">
             <Alert tone="warn" title="Belum ada pabrik">
-              Tambahkan pabrik dulu di menu{" "}
-              <Link href="/pabrik" className="font-semibold underline">
-                Pabrik
-              </Link>
-              .
+              Gunakan tombol Tambah pabrik baru di bawah pilihan pabrik.
             </Alert>
           </div>
         )}
@@ -147,18 +146,35 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
           </Field>
           <Field label="Pabrik pembeli" className="col-span-2" error={errors.pabrik_id?.message}>
             {({ id, describedBy, invalid }) => (
-              <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} disabled={pabrik.isPending} {...register("pabrik_id")}>
-                <option value="">{pabrik.isPending ? "Memuat pabrik…" : "Pilih pabrik"}</option>
-                {(pabrik.data ?? []).map((p) => (
-                  <option key={p.id} value={String(p.id)}>
-                    {p.nama}
-                  </option>
-                ))}
-              </Select>
+              <Controller
+                control={control}
+                name="pabrik_id"
+                render={({ field }) => (
+                  <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} disabled={pabrik.isPending} {...field}>
+                    <option value="">{pabrik.isPending ? "Memuat pabrik…" : "Pilih pabrik"}</option>
+                    {(pabrik.data ?? []).map((p) => (
+                      <option key={p.id} value={String(p.id)}>
+                        {p.nama}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              />
             )}
           </Field>
+          <div className="-mt-3 col-span-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Plus className="size-4" aria-hidden />}
+              disabled={simpan.isPending}
+              onClick={() => setTambahPabrik(true)}
+            >
+              Tambah pabrik baru
+            </Button>
+          </div>
           <Field
-            label="Berat PK"
+            label="Berat Padi PK"
             className="col-span-2 min-[400px]:col-span-1"
             error={errors.berat_pk?.message}
             hint={tersedia !== undefined ? (ubah ? `Bisa dipakai: ${formatKg(tersedia)} (termasuk penjualan ini)` : `Stok: ${formatKg(tersedia)}`) : undefined}
@@ -226,5 +242,14 @@ export function PenjualanForm({ ubah }: { ubah?: PenjualanDetail } = {}) {
         </div>
       </div>
     </form>
+    <KontakFormSheet
+      jenis="pabrik"
+      open={tambahPabrik}
+      onClose={() => setTambahPabrik(false)}
+      onTersimpan={(kontak) => {
+        setValue("pabrik_id", String(kontak.id), { shouldDirty: true, shouldValidate: true });
+      }}
+    />
+    </>
   );
 }
